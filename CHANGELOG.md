@@ -1,3 +1,38 @@
+## 2.14.0
+
+Dependency upgrades. The generated code is unchanged apart from the builder
+version and the `languageVersion` (now `3.14.0`, the new SDK lower bound).
+
+- `dart_style`: `>=3.1.13 <3.1.14` → `>=3.1.14 <3.1.15`.
+  - Dart **3.14.0 bundles `dart_style` 3.1.14** (`dart format --version`);
+    the pin follows the formatter of the consumer's SDK (see 2.9.0).
+  - The new formatter produces the same output for this package's generated
+    code.
+
+- `environment.sdk`: `>=3.13.2 <4.0.0` → `>=3.14.0 <4.0.0`.
+  - Keeps the pin matched to the consumer's SDK: Dart 3.13.x users resolve
+    2.13.x, whose pin matches their bundled formatter.
+
+- `build`: `^4.0.11` → `^5.0.0`.
+  - `build` 5.0.0 is the retracted 4.1.0 republished as a major version: its
+    only break is the new `BuildStep.librarySourceSink`, for packages that
+    implement `BuildStep` (this package doesn't).
+  - It requires `build_runner` 2.17.1 or later, so a project still on an
+    older `build_runner` keeps resolving 2.13.x until it upgrades. This
+    narrows compatibility, hence the minor bump.
+
+- `analyzer`: `^14.5.0` → `>=14.5.0 <14.8.0`.
+  - `analyzer` 14.8.0 indexes packages by root folder and reads
+    `Folder.provider`, which the file system of `build_runner` 2.17.1 (the
+    latest) doesn't implement: resolving a library through `build_test`
+    throws `NoSuchMethodError: Class '_Resource' has no instance getter
+    'provider'`. Lift the cap once `build_runner` supports it.
+
+- `meta`: `^1.18.1` → `^1.19.0`.
+
+- Dev dependencies: `build_runner` `^2.17.1`, `build_test` `^3.5.23`,
+  `pubspec_parse` `^1.7.0`, `test` `^1.34.0`, `coverage` `^1.16.2`.
+
 ## 2.13.0
 
 Faster instantiation from a `Map` (e.g. decoding JSON into entities),
