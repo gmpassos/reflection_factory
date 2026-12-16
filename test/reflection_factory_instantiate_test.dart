@@ -2130,18 +2130,17 @@ void main() {
         }
       }
 
-      // Not for a field inherited with a type argument (as in `2.11.0`): the
-      // field's `TypeReflection` is its declared type (`List<T>` as
-      // `List<dynamic>`), and the parameter's is `List<int>`. Such classes
-      // keep resolving values per parameter (a `fieldValueResolver`).
+      // Also for a field inherited with a type argument (since `2.14.1`): the
+      // field's `TypeReflection` has it (`List<T>` as `List<int>`), as the
+      // parameter's. (Before, it was the declared `List<dynamic>`.)
       var intBox = TestIntBoxWithReflection$reflection();
       expect(
         intBox.constructor('')!.normalParameters.single.type.typeInfo,
         equals(TypeReflection.tListInt.typeInfo),
       );
       var items = intBox.field('items')!;
-      expect(items.type.typeInfo, equals(TypeReflection.tListDynamic.typeInfo));
-      // While the `FieldReflection` itself has the type argument:
+      expect(items.type.typeInfo, equals(TypeReflection.tListInt.typeInfo));
+      // As the `FieldReflection` itself:
       expect(
         items,
         isA<FieldReflection<TestIntBoxWithReflection, List<int>>>(),

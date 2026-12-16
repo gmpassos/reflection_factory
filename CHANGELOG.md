@@ -1,3 +1,43 @@
+## 2.14.1
+
+- **Fix: JSON decoding of inherited generic fields.** A field declared with
+  a class type parameter and inherited by a class that gives it a type
+  argument now has a `TypeReflection` of that type argument, instead of
+  `dynamic`:
+
+  | Declared in `class Box<T>`, reflected for `class UserBox extends Box<User>` | Before          | Now          |
+  |------------------------------------|-----------------|--------------|
+  | `T? value`                         | `dynamic`       | `User`       |
+  | `List<T> items`                    | `List<dynamic>` | `List<User>` |
+
+  The decoder passed the raw JSON value to the field's setter, which threw a
+  `TypeError` whenever the value had to be converted: a `Map` to an entity, a
+  `String` to a `DateTime`, an `enum` or an `int`, or a JSON list (a
+  `List<dynamic>`) to a `List<User>` — even a `List<int>` of `int`s. Now they
+  are decoded as for a field declared with that type.
+  - Only through a non-generic class: through a generic one (`Box<T>`, or
+    `Sub<T extends Base> extends Box<T>`) an instance can have any type
+    argument, so `T` stays `dynamic` (not its bound).
+  - The reflection of a type argument from another library is registered
+    with the library's reflections ("Dependency reflections"), as for a
+    declared field type. Types from prefixed imports are qualified.
+  - Constructor parameters (`UserBox(super.items)`) already had the type
+    argument.
+  - Regenerate to apply: the generated `TypeReflection`s change.
+
+- `DartFormatter` of the generated code: enables the language experiments
+  that `build_runner` enables (`--enable-experiment`), as the analyzer that
+  parsed the input does.
+  - Generated code copies some source (default values, annotations), which
+    can need them to be parsed. No change with the current SDK: `dart_style`
+    3.1.14 formats none of the experiments that are off by default; it
+    matters for syntax formattable while still behind its experiment (as
+    primary constructors were, with Dart 3.13).
+
+- Tests for primary constructors (Dart 3.14): their fields, constructor,
+  instantiation, JSON decoding/encoding, and `enum`s with them. They already
+  worked: no change in the generated code.
+
 ## 2.14.0
 
 Dependency upgrades. The generated code is unchanged apart from the builder

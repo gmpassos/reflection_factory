@@ -322,6 +322,13 @@ class IntBox extends Box<int> {
   IntBox(super.items);
 }
 
+// A type argument from a prefixed import: the `TypeReflection` of the
+// inherited `T? value` and `List<T> values` is qualified (`o.Base`).
+@EnableReflection()
+class BaseBox extends Box<o.Base> {
+  BaseBox(super.items);
+}
+
 // A bound from a prefixed import, and function parameters of every kind:
 // reflected as `o.Base Function(int, {required bool flag, String? label})?`
 // and `o.Base Function(int, [String?])?`.
@@ -506,6 +513,32 @@ void main() {
       ]) {
         expect(codeCompact, contains(compact(fieldType)), reason: fieldType);
       }
+
+      // The `TypeReflection` of an inherited generic field (used to decode
+      // JSON), with the type argument, qualified:
+      String fieldTypeReflection(String className, String field) {
+        var classCode = code.substring(
+          code.indexOf('class $className\$reflection '),
+        );
+        var start = classCode.indexOf("case '$field':");
+        return compact(classCode.substring(start, start + 300));
+      }
+
+      expect(fieldTypeReflection('IntBox', 'value'), contains('__TR.tInt,'));
+      expect(
+        fieldTypeReflection('IntBox', 'values'),
+        contains('__TR.tListInt,'),
+      );
+      expect(
+        fieldTypeReflection('BaseBox', 'value'),
+        contains('__TR<o.Base>(o.Base),'),
+      );
+      expect(
+        fieldTypeReflection('BaseBox', 'values'),
+        contains('__TR<List<o.Base>>(List,<__TR>[__TR<o.Base>(o.Base)]),'),
+      );
+      // Through the generic class itself, `dynamic` (any type argument):
+      expect(fieldTypeReflection('Box', 'value'), contains('__TR.tDynamic,'));
 
       // `lib/`: the generated code (`bin/` checks types on purpose).
       var analyze = await _run(

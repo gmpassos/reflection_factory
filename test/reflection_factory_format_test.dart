@@ -4,9 +4,13 @@ library;
 
 import 'dart:io';
 
-import 'package:dart_style/dart_style.dart' show DartFormatter;
+import 'package:build/experiments.dart' show withEnabledExperiments;
+import 'package:dart_style/dart_style.dart'
+    show DartFormatter, FormatterException;
 import 'package:path/path.dart' as pack_path;
 import 'package:pub_semver/pub_semver.dart' show Version;
+import 'package:reflection_factory/src/reflection_factory_builder.dart'
+    show ReflectionBuilder;
 import 'package:test/test.dart';
 
 /// The generated `*.reflection.g.dart` is formatted by [DartFormatter], using
@@ -146,6 +150,48 @@ void f() {
             "generated code will break. Align the `dart_style` constraint of "
             "`pubspec.yaml` with the version bundled in the supported SDKs.\n"
             "Formatted by `DartFormatter` as:\n$byDartFormatter",
+      );
+    });
+  });
+
+  // Only the flags are checked, not formatting experimental syntax: no
+  // experiment of the current SDK that is off by default has syntax that
+  // `dart_style` 3.1.14 can format (e.g. it parses `variance`'s `C<out T>`
+  // with the flag, but then drops `out` and rejects its own output). Syntax
+  // usually becomes formattable while still behind its experiment (primary
+  // constructors were, with Dart 3.13 and `dart_style` 3.1.13): that's when
+  // the flags matter.
+  group('ReflectionBuilder.newDartFormatter', () {
+    test('enables the experiments enabled for `build_runner`', () {
+      var formatter = withEnabledExperiments(
+        () => ReflectionBuilder.newDartFormatter(null),
+        ['variance'],
+      );
+
+      expect(formatter.experimentFlags, equals(['variance']));
+    });
+
+    test('enables no experiment by default', () {
+      var formatter = ReflectionBuilder.newDartFormatter(null);
+
+      expect(formatter.experimentFlags, isEmpty);
+      // Without its experiment, experimental syntax doesn't parse:
+      expect(
+        () => formatter.format('class C<out T> {}\n'),
+        throwsA(isA<FormatterException>()),
+      );
+    });
+
+    test('uses the given language version, or the latest', () {
+      var version = Version(3, 14, 0);
+
+      expect(
+        ReflectionBuilder.newDartFormatter(version).languageVersion,
+        equals(version),
+      );
+      expect(
+        ReflectionBuilder.newDartFormatter(null).languageVersion,
+        equals(DartFormatter.latestLanguageVersion),
       );
     });
   });

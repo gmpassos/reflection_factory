@@ -12,9 +12,11 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/dart/element/type_provider.dart';
 import 'package:analyzer/dart/element/visitor2.dart';
 import 'package:build/build.dart';
+import 'package:build/experiments.dart' show enabledExperiments;
 import 'package:collection/collection.dart';
 import 'package:dart_style/dart_style.dart';
 import 'package:logging/logging.dart' show Logger;
+import 'package:meta/meta.dart' show visibleForTesting;
 import 'package:pub_semver/pub_semver.dart';
 
 import 'analyzer/input_analyzer.dart';
@@ -315,6 +317,22 @@ class ReflectionBuilder implements Builder {
     );
   }
 
+  /// Creates the [DartFormatter] of the generated code, for [languageVersion]
+  /// (the latest one the formatter supports, if `null`).
+  ///
+  /// It enables the language experiments that `build_runner` enables
+  /// ([enabledExperiments], from `--enable-experiment`): the input library
+  /// was parsed with them, so the generated code, which copies some of its
+  /// source (default values, annotations), may need them to be parsed too.
+  /// Without them the formatter would fail on such source, or parse it
+  /// differently than `dart format` with the same experiments.
+  @visibleForTesting
+  static DartFormatter newDartFormatter(Version? languageVersion) =>
+      DartFormatter(
+        languageVersion: languageVersion ?? DartFormatter.latestLanguageVersion,
+        experimentFlags: enabledExperiments,
+      );
+
   Future<void> _writeGeneratedCode(
     BuildStep buildStep,
     GeneratedPart genPart,
@@ -323,9 +341,7 @@ class ReflectionBuilder implements Builder {
     Version? languageVersion, [
     List<String>? codeKeys,
   ]) async {
-    languageVersion ??= DartFormatter.latestLanguageVersion;
-
-    var dartFormatter = DartFormatter(languageVersion: languageVersion);
+    var dartFormatter = newDartFormatter(languageVersion);
 
     String formattedCode;
     try {
@@ -2282,15 +2298,22 @@ class _ClassTree<T> extends RecursiveElementVisitor2<T> {
         );
       }
 
-      if (field.isTypeWithReflection) {
-        fieldsTypesWithEnableReflection.addAll(field.getTypesWithReflection());
+      // With the type arguments that the reflected class gives an inherited
+      // generic field (`UserBox extends Box<User>`: `T? value` is `User?`):
+      // what a value of it is built as (e.g. from JSON). See `valueType`.
+      var receiver = _classElement;
+
+      if (field.isTypeWithReflection(receiver: receiver)) {
+        fieldsTypesWithEnableReflection.addAll(
+          field.getTypesWithReflection(receiver: receiver),
+        );
       }
 
       var declaringType = fieldDeclaringType.typeNameResolvable(typeAliasTable);
-      var typeCode = field.typeAsCode(typeAliasTable);
+      var typeCode = field.typeAsCode(typeAliasTable, receiver: receiver);
       var fullType = field.typeNameAsNullableCode(
         typeAliasTable,
-        receiver: _classElement,
+        receiver: receiver,
       );
       var nullable = field.nullable ? 'true' : 'false';
       var isFinal = field.isFinal ? 'true' : 'false';
@@ -2421,7 +2444,8 @@ class _ClassTree<T> extends RecursiveElementVisitor2<T> {
         );
       }
 
-      if (field.isTypeWithReflection) {
+      // A static field can't have a class type parameter: as declared.
+      if (field.isTypeWithReflection()) {
         staticFieldsTypesWithEnableReflection.addAll(
           field.getTypesWithReflection(),
         );
@@ -3658,9 +3682,9 @@ class _Field extends _Element {
   /// `Function` wouldn't do for a function type: a `Function` can't be
   /// assigned to a `T Function()` field without a cast.
   ///
-  /// Only this `V` is affected: the field's `TypeReflection`
-  /// ([typeAsCode]), used at runtime (e.g. to decode JSON), is still built
-  /// from the declared type.
+  /// The field's `TypeReflection` ([typeAsCode]), used at runtime (e.g. to
+  /// decode JSON), is of its [valueType]: with the type arguments only of a
+  /// non-generic receiver, never with the bounds.
   String typeNameAsNullableCode(
     _TypeAliasTable typeAliasTable, {
     InterfaceElement? receiver,
@@ -3709,13 +3733,57 @@ class _Field extends _Element {
     return rawReceiver.lookUpGetter(name, library)?.returnType;
   }
 
-  bool get isTypeWithReflection => fieldElement.type.isTypeWithReflection;
+  /// The type of a value of this field, as an instance of [receiver] (the
+  /// reflected class) holds it: the type of the field's `TypeReflection`
+  /// ([typeAsCode]), with which a value is built at runtime (e.g. decoded
+  /// from JSON), and of the reflections it refers to
+  /// ([getTypesWithReflection]).
+  ///
+  /// The declared type, unless it has a class type parameter that [receiver]
+  /// gives a type argument to ([_typeThroughRawReceiver]). Declared in
+  /// `class Box<T> { T? value; List<T> items; }`:
+  ///
+  /// | Reflected class                         | `value`   | `items`         |
+  /// |-----------------------------------------|-----------|-----------------|
+  /// | `class UserBox extends Box<User>`       | `User?`   | `List<User>`    |
+  /// | `class Box<T>`                          | `dynamic` | `List<dynamic>` |
+  /// | `class Sub<T extends Base> extends Box<T>` | `dynamic` | `List<dynamic>` |
+  ///
+  /// Only through a non-generic [receiver]: its declaration gives every type
+  /// argument of its superclasses, so each of its instances holds values of
+  /// that type. Through a generic one (`Box<T>`, `Sub<T extends Base>`),
+  /// an instance can have any type argument: building a value of the bound
+  /// (`Base`) could be the wrong type for a `Sub<SubBase>`, so `T` stays
+  /// `dynamic`, as declared.
+  ///
+  /// Without [receiver], or if the type can't be read through it, the
+  /// declared type.
+  DartType valueType({InterfaceElement? receiver}) {
+    var type = fieldElement.type;
+    if (receiver == null || receiver.typeParameters.isNotEmpty) return type;
+    if (!type.hasTypeParameter) return type;
 
-  Iterable<DartType> getTypesWithReflection() =>
-      fieldElement.type.getTypesWithReflection();
+    var typeThroughReceiver = _typeThroughRawReceiver(receiver);
+    // Still with a type parameter: a generic function type (`R Function<R>()`).
+    if (typeThroughReceiver == null || typeThroughReceiver.hasTypeParameter) {
+      return type;
+    }
+    return typeThroughReceiver;
+  }
 
-  String typeAsCode(_TypeAliasTable typeAliasTable) =>
-      fieldElement.type.asTypeReflectionCode(typeAliasTable);
+  /// Whether [valueType] refers to a type with reflection.
+  bool isTypeWithReflection({InterfaceElement? receiver}) =>
+      valueType(receiver: receiver).isTypeWithReflection;
+
+  /// The types with reflection that [valueType] refers to.
+  Iterable<DartType> getTypesWithReflection({InterfaceElement? receiver}) =>
+      valueType(receiver: receiver).getTypesWithReflection();
+
+  /// The `TypeReflection` of this field, as code: of its [valueType].
+  String typeAsCode(
+    _TypeAliasTable typeAliasTable, {
+    InterfaceElement? receiver,
+  }) => valueType(receiver: receiver).asTypeReflectionCode(typeAliasTable);
 
   @override
   String toString() {
