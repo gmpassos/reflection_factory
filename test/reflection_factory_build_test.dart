@@ -614,6 +614,58 @@ void main() {
       );
     });
 
+    // In-process (covered) counterpart of the generic_fields fixture: the
+    // field `TypeReflection` of a field inherited from a generic superclass.
+    test('EnableReflection[generic super class fields]', () async {
+      var builder = ReflectionBuilder(verbose: true);
+
+      var sourceAssets = {
+        '$_pkgName|lib/foo.dart': '''
+
+          import 'package:reflection_factory/reflection_factory.dart';
+
+          part 'foo.reflection.g.dart';
+
+          @EnableReflection()
+          class Box<T> {
+            T? value;
+            List<T> items = [];
+          }
+
+          @EnableReflection()
+          class IntBox extends Box<int> {}
+
+        ''',
+      };
+
+      final readerWriter = TestReaderWriter(rootPackage: _pkgName);
+      await readerWriter.testing.loadIsolateSources();
+
+      await testBuilder(
+        builder,
+        sourceAssets,
+        readerWriter: readerWriter,
+        generateFor: {'$_pkgName|lib/foo.dart'},
+        outputs: {
+          '$_pkgName|lib/foo.reflection.g.dart': decodedMatches(
+            allOf(
+              contains('Box\$reflection'),
+              contains('IntBox\$reflection'),
+              // Through the generic `Box<T>`: `T` stays `dynamic`.
+              contains('__TR.tDynamic'),
+              contains('__TR.tListDynamic'),
+              // Through `IntBox extends Box<int>`: substituted (since 2.14.1).
+              contains('__TR.tInt'),
+              contains('__TR.tListInt'),
+            ),
+          ),
+        },
+        onLog: (msg) {
+          _printToConsole(msg);
+        },
+      );
+    });
+
     test('EnableReflection: records', () async {
       var builder = ReflectionBuilder(verbose: true);
 
