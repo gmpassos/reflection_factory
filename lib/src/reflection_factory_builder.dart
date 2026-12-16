@@ -12,9 +12,11 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/dart/element/type_provider.dart';
 import 'package:analyzer/dart/element/visitor2.dart';
 import 'package:build/build.dart';
+import 'package:build/experiments.dart' show enabledExperiments;
 import 'package:collection/collection.dart';
 import 'package:dart_style/dart_style.dart';
 import 'package:logging/logging.dart' show Logger;
+import 'package:meta/meta.dart' show visibleForTesting;
 import 'package:pub_semver/pub_semver.dart';
 
 import 'analyzer/input_analyzer.dart';
@@ -315,6 +317,22 @@ class ReflectionBuilder implements Builder {
     );
   }
 
+  /// Creates the [DartFormatter] of the generated code, for [languageVersion]
+  /// (the latest one the formatter supports, if `null`).
+  ///
+  /// It enables the language experiments that `build_runner` enables
+  /// ([enabledExperiments], from `--enable-experiment`): the input library
+  /// was parsed with them, so the generated code, which copies some of its
+  /// source (default values, annotations), may need them to be parsed too.
+  /// Without them the formatter would fail on such source, or parse it
+  /// differently than `dart format` with the same experiments.
+  @visibleForTesting
+  static DartFormatter newDartFormatter(Version? languageVersion) =>
+      DartFormatter(
+        languageVersion: languageVersion ?? DartFormatter.latestLanguageVersion,
+        experimentFlags: enabledExperiments,
+      );
+
   Future<void> _writeGeneratedCode(
     BuildStep buildStep,
     GeneratedPart genPart,
@@ -323,9 +341,7 @@ class ReflectionBuilder implements Builder {
     Version? languageVersion, [
     List<String>? codeKeys,
   ]) async {
-    languageVersion ??= DartFormatter.latestLanguageVersion;
-
-    var dartFormatter = DartFormatter(languageVersion: languageVersion);
+    var dartFormatter = newDartFormatter(languageVersion);
 
     String formattedCode;
     try {
@@ -1106,6 +1122,67 @@ class _TypeAliasTable {
   String qualifyTypeName(String name, Element? element) {
     var prefix = importPrefixFor(element);
     return prefix == null ? name : '$prefix.$name';
+  }
+
+  /// Whether [element] can be named in [library] (the generated part's
+  /// library): declared there, in `dart:core`, or visible through one of its
+  /// imports (prefixed or not).
+  ///
+  /// A type reached only through another library (an inherited field typed
+  /// `Box<Account>`, `Account` imported by the superclass's library but not
+  /// by this one) can't be: written in the generated part, it doesn't
+  /// compile. Unlike [importPrefixFor], `true` whenever the answer is
+  /// uncertain (no library context, an unnamed element), as before this
+  /// check.
+  bool canName(Element? element) {
+    var library = this.library;
+    if (element == null || library == null) return true;
+
+    var name = element.name;
+    if (name == null || name.isEmpty) return true;
+
+    var elementLibrary = element.library;
+    if (elementLibrary == null) return true;
+    if (identical(elementLibrary, library) || elementLibrary.isDartCore) {
+      return true;
+    }
+
+    for (var lookup in unprefixedImports) {
+      if (identical(lookup(name), element)) return true;
+    }
+    for (var import in prefixedImports) {
+      if (identical(import.lookup(name), element)) return true;
+    }
+    return false;
+  }
+
+  /// Whether every type that [type] refers to can be named in [library]
+  /// ([canName]): its class or `typedef`, and its type arguments, record
+  /// fields, and function return and parameter types.
+  ///
+  /// Used to substitute an inherited field's type parameter
+  /// ([_Field.valueType], [_Field.typeNameAsNullableCode]) only with a type
+  /// the generated part can write.
+  bool canNameType(DartType type) {
+    if (type is InterfaceType) {
+      // Written by its class (`Map<String, dynamic>`), not by a `typedef`.
+      return canName(type.element) && type.typeArguments.every(canNameType);
+    }
+    if (type is FunctionType) {
+      // Written by its `typedef` when it has one (`o.Check`).
+      var alias = type.alias;
+      if (alias != null) {
+        return canName(alias.element) && alias.typeArguments.every(canNameType);
+      }
+      return canNameType(type.returnType) &&
+          type.formalParameters.every((p) => canNameType(p.type));
+    }
+    if (type is RecordType) {
+      return type.positionalFields.every((f) => canNameType(f.type)) &&
+          type.namedFields.every((f) => canNameType(f.type));
+    }
+    // `dynamic`, `void`, `Never`, a type parameter: no element to import.
+    return true;
   }
 
   /// Per-library caches: type names depend on this library's import prefixes,
@@ -2282,17 +2359,26 @@ class _ClassTree<T> extends RecursiveElementVisitor2<T> {
         );
       }
 
-      if (field.isTypeWithReflection) {
-        fieldsTypesWithEnableReflection.addAll(field.getTypesWithReflection());
+      // With the type arguments that the reflected class gives an inherited
+      // generic field (`UserBox extends Box<User>`: `T? value` is `User?`):
+      // what a value of it is built as (e.g. from JSON). See `valueType`.
+      var receiver = _classElement;
+
+      if (field.isTypeWithReflection(typeAliasTable, receiver: receiver)) {
+        fieldsTypesWithEnableReflection.addAll(
+          field.getTypesWithReflection(typeAliasTable, receiver: receiver),
+        );
       }
 
       var declaringType = fieldDeclaringType.typeNameResolvable(typeAliasTable);
-      var typeCode = field.typeAsCode(typeAliasTable);
+      var typeCode = field.typeAsCode(typeAliasTable, receiver: receiver);
       var fullType = field.typeNameAsNullableCode(
         typeAliasTable,
-        receiver: _classElement,
+        receiver: receiver,
       );
-      var nullable = field.nullable ? 'true' : 'false';
+      var nullable = field.isNullable(typeAliasTable, receiver: receiver)
+          ? 'true'
+          : 'false';
       var isFinal = field.isFinal ? 'true' : 'false';
       var getter = '(o) => () => o!.$name';
       var setter = !field.allowSetter ? 'null' : '(o) => (v) => o!.$name = v';
@@ -2421,9 +2507,10 @@ class _ClassTree<T> extends RecursiveElementVisitor2<T> {
         );
       }
 
-      if (field.isTypeWithReflection) {
+      // A static field can't have a class type parameter: as declared.
+      if (field.isTypeWithReflection(typeAliasTable)) {
         staticFieldsTypesWithEnableReflection.addAll(
-          field.getTypesWithReflection(),
+          field.getTypesWithReflection(typeAliasTable),
         );
       }
 
@@ -2433,7 +2520,7 @@ class _ClassTree<T> extends RecursiveElementVisitor2<T> {
         typeAliasTable,
         receiver: _classElement,
       );
-      var nullable = field.nullable ? 'true' : 'false';
+      var nullable = field.isNullable(typeAliasTable) ? 'true' : 'false';
       var isFinal = field.isFinal ? 'true' : 'false';
       var getter = '() => () => $className.$name';
       var setter = !field.allowSetter
@@ -3601,7 +3688,13 @@ class _Field extends _Element {
 
   bool get isFunctionType => fieldElement.type.isFunctionType;
 
-  bool get nullable => fieldElement.type.isNullable;
+  /// Whether this field's [valueType] is nullable: as its `TypeReflection`
+  /// ([typeAsCode]), so they agree. For `late T v` inherited by
+  /// `class X extends B<int?>`, `int?` is: the field can hold `null`.
+  bool isNullable(
+    _TypeAliasTable typeAliasTable, {
+    InterfaceElement? receiver,
+  }) => valueType(typeAliasTable, receiver: receiver).isNullable;
 
   bool get isStatic => fieldElement.isStatic;
 
@@ -3658,9 +3751,9 @@ class _Field extends _Element {
   /// `Function` wouldn't do for a function type: a `Function` can't be
   /// assigned to a `T Function()` field without a cast.
   ///
-  /// Only this `V` is affected: the field's `TypeReflection`
-  /// ([typeAsCode]), used at runtime (e.g. to decode JSON), is still built
-  /// from the declared type.
+  /// The field's `TypeReflection` ([typeAsCode]), used at runtime (e.g. to
+  /// decode JSON), is of its [valueType]: with only the type arguments fixed by
+  /// the receiver's declaration, never with the bounds.
   String typeNameAsNullableCode(
     _TypeAliasTable typeAliasTable, {
     InterfaceElement? receiver,
@@ -3674,6 +3767,13 @@ class _Field extends _Element {
     if (type.hasTypeParameter) {
       var rawType = receiver != null ? _typeThroughRawReceiver(receiver) : null;
       if (rawType != null && !rawType.hasTypeParameter) {
+        // A type the generated part can't name (an inherited `Box<Account>`
+        // whose `Account` this library doesn't import) wouldn't compile, nor
+        // would the declared `List<T>` as `List<dynamic>` (not assignable to
+        // the `List<Account>` setter): `dynamic`, assigned with an implicit
+        // cast.
+        if (!typeAliasTable.canNameType(rawType)) return 'dynamic';
+
         var code = rawType.qualifiedTypeCode(typeAliasTable);
         if (code != null) return code;
       }
@@ -3709,13 +3809,87 @@ class _Field extends _Element {
     return rawReceiver.lookUpGetter(name, library)?.returnType;
   }
 
-  bool get isTypeWithReflection => fieldElement.type.isTypeWithReflection;
+  /// The type of a value of this field, as an instance of [receiver] (the
+  /// reflected class) holds it: the type of the field's `TypeReflection`
+  /// ([typeAsCode]), with which a value is built at runtime (e.g. decoded
+  /// from JSON), and of the reflections it refers to
+  /// ([getTypesWithReflection]).
+  ///
+  /// The declared type, unless it has a class type parameter that [receiver]'s
+  /// declaration gives a type argument to ([_typeThroughReceiverThisType]).
+  /// Declared in `class Box<T> { T? value; List<T> items; }`:
+  ///
+  /// | Reflected class                         | `value`   | `items`         |
+  /// |-----------------------------------------|-----------|-----------------|
+  /// | `class UserBox extends Box<User>`       | `User?`   | `List<User>`    |
+  /// | `class UserPage<M> extends Box<User>`   | `User?`   | `List<User>`    |
+  /// | `class Box<T>`                          | `dynamic` | `List<dynamic>` |
+  /// | `class Sub<T extends Base> extends Box<T>` | `dynamic` | `List<dynamic>` |
+  ///
+  /// Only a type argument fixed by the declaration (`Box<User>`, also in a
+  /// generic `UserPage<M>`): each instance holds values of that type. A type
+  /// argument that is [receiver]'s own type parameter (`Box<T>`,
+  /// `Sub<T extends Base>`) can be anything in an instance: building a value
+  /// of the bound (`Base`) could be the wrong type for a `Sub<SubBase>`, so
+  /// `T` stays `dynamic`, as declared.
+  ///
+  /// Without [receiver], if the type can't be read through it, or if
+  /// [typeAliasTable]'s library (of the generated part) can't name it
+  /// ([_TypeAliasTable.canNameType]), the declared type.
+  DartType valueType(
+    _TypeAliasTable typeAliasTable, {
+    InterfaceElement? receiver,
+  }) {
+    var type = fieldElement.type;
+    if (receiver == null || !type.hasTypeParameter) return type;
 
-  Iterable<DartType> getTypesWithReflection() =>
-      fieldElement.type.getTypesWithReflection();
+    var typeThroughReceiver = _typeThroughReceiverThisType(receiver);
+    // Still with a type parameter: one of [receiver]'s own (not fixed by its
+    // declaration), or of a generic function type (`R Function<R>()`).
+    if (typeThroughReceiver == null || typeThroughReceiver.hasTypeParameter) {
+      return type;
+    }
+    // A type argument given in another library (`AccBox extends Box<Acc>`,
+    // reflected as `SpecialBox extends AccBox` in a library that doesn't
+    // import `Acc`): its name, and its reflection, aren't in scope here.
+    if (!typeAliasTable.canNameType(typeThroughReceiver)) return type;
+    return typeThroughReceiver;
+  }
 
-  String typeAsCode(_TypeAliasTable typeAliasTable) =>
-      fieldElement.type.asTypeReflectionCode(typeAliasTable);
+  /// This field's type as read through [receiver]'s `thisType`
+  /// (`UserPage<M>`, its type parameters as themselves): the superclasses'
+  /// type parameters substituted by the type arguments [receiver]'s
+  /// declaration gives them.
+  ///
+  /// Unlike [_typeThroughRawReceiver] (bounds), a type argument that is
+  /// [receiver]'s own type parameter stays a type parameter, so [valueType]
+  /// can tell `Sub<T> extends Box<T>` (`T`) from
+  /// `UserPage<M> extends Box<User>` (`User`).
+  ///
+  /// Returns `null` if [receiver] has no such getter.
+  DartType? _typeThroughReceiverThisType(InterfaceElement receiver) =>
+      receiver.thisType.lookUpGetter(name, receiver.library)?.returnType;
+
+  /// Whether [valueType] refers to a type with reflection.
+  bool isTypeWithReflection(
+    _TypeAliasTable typeAliasTable, {
+    InterfaceElement? receiver,
+  }) => valueType(typeAliasTable, receiver: receiver).isTypeWithReflection;
+
+  /// The types with reflection that [valueType] refers to.
+  Iterable<DartType> getTypesWithReflection(
+    _TypeAliasTable typeAliasTable, {
+    InterfaceElement? receiver,
+  }) => valueType(typeAliasTable, receiver: receiver).getTypesWithReflection();
+
+  /// The `TypeReflection` of this field, as code: of its [valueType].
+  String typeAsCode(
+    _TypeAliasTable typeAliasTable, {
+    InterfaceElement? receiver,
+  }) => valueType(
+    typeAliasTable,
+    receiver: receiver,
+  ).asTypeReflectionCode(typeAliasTable);
 
   @override
   String toString() {
@@ -4351,7 +4525,17 @@ extension _DartTypeExtension on DartType {
     if (self is FunctionType) {
       var alias = self.alias;
       if (alias != null) {
-        var name = alias.element.name;
+        // Qualified by its import prefix (`o.Check`), as in
+        // [_typeNameAsCodeImpl]: a bare `Check` isn't in scope in the
+        // generated code when it's imported with a prefix.
+        var aliasElement = alias.element;
+        var name = typeAliasTable.qualifyTypeName(
+          aliasElement.name ??
+              (throw StateError(
+                "Can't resolve `FunctionType` alias name: $alias",
+              )),
+          aliasElement,
+        );
         List<DartType> arguments = alias.typeArguments;
 
         if (arguments.isEmpty) {

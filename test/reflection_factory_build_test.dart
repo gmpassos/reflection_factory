@@ -614,6 +614,123 @@ void main() {
       );
     });
 
+    // In-process (covered) counterpart of the generic_fields fixture: the
+    // field `TypeReflection` of a field inherited from a generic superclass.
+    test('EnableReflection[generic super class fields]', () async {
+      var builder = ReflectionBuilder(verbose: true);
+
+      var sourceAssets = {
+        '$_pkgName|lib/foo.dart': '''
+
+          import 'package:reflection_factory/reflection_factory.dart';
+
+          import 'other.dart' as o;
+          import 'account_box.dart';
+
+          part 'foo.reflection.g.dart';
+
+          @EnableReflection()
+          class Box<T> {
+            T? value;
+            List<T> items = [];
+          }
+
+          @EnableReflection()
+          class IntBox extends Box<int> {}
+
+          // Generic, fixing the superclass type argument: substituted too.
+          @EnableReflection()
+          class DoublePage<M> extends Box<double> {}
+
+          // A `typedef` from a prefixed import: qualified (`o.Check`).
+          @EnableReflection()
+          class CheckBox extends Box<o.Check> {}
+
+          // `Account` is given in `account_box.dart`, not imported here:
+          // `dynamic`, and no `Account\$reflection()` dependency.
+          @EnableReflection()
+          class SpecialBox extends AccountBox {}
+
+          class Late<T> {
+            late T last;
+          }
+
+          // `last` is `String?`: nullable, as its `TypeReflection`.
+          @EnableReflection()
+          class NullableLate extends Late<String?> {}
+
+          // A function type without `typedef`, and a record: their types
+          // are checked to be nameable too.
+          @EnableReflection()
+          class FnBox extends Box<int Function(String)> {}
+
+          @EnableReflection()
+          class RecordBox extends Box<(int, {String s})> {}
+
+        ''',
+        '$_pkgName|lib/other.dart': '''
+          typedef Check = bool Function(int);
+        ''',
+        '$_pkgName|lib/account.dart': '''
+          class Account {
+            String name = '';
+          }
+        ''',
+        '$_pkgName|lib/account_box.dart': '''
+          import 'account.dart';
+          import 'foo.dart';
+
+          class AccountBox extends Box<Account> {}
+        ''',
+      };
+
+      final readerWriter = TestReaderWriter(rootPackage: _pkgName);
+      await readerWriter.testing.loadIsolateSources();
+
+      await testBuilder(
+        builder,
+        sourceAssets,
+        readerWriter: readerWriter,
+        generateFor: {'$_pkgName|lib/foo.dart'},
+        outputs: {
+          '$_pkgName|lib/foo.reflection.g.dart': decodedMatches(
+            allOf([
+              contains('Box\$reflection'),
+              contains('IntBox\$reflection'),
+              // Through the generic `Box<T>`: `T` stays `dynamic`.
+              contains('__TR.tDynamic'),
+              contains('__TR.tListDynamic'),
+              // Through `IntBox extends Box<int>`: substituted (since 2.14.1).
+              contains('__TR.tInt'),
+              contains('__TR.tListInt'),
+              // Through the generic `DoublePage<M> extends Box<double>`.
+              contains('__TR.tDouble'),
+              // The prefixed `typedef`, qualified.
+              contains('__TR<o.Check>(o.Check)'),
+              isNot(contains('__TR<Check>(Check)')),
+              // `Account` can't be named here: `dynamic` (`V` included).
+              contains('FieldReflection<SpecialBox, dynamic>('),
+              contains('FieldReflection<FnBox, int Function(String)?>('),
+              contains('FieldReflection<RecordBox, (int, {String s})?>('),
+              isNot(contains('Account?')),
+              isNot(contains('__TR<Account>')),
+              isNot(contains('Account\$reflection()')),
+              // `late T last` as `String?`: `nullable` is `true`.
+              matches(
+                RegExp(
+                  r"FieldReflection<NullableLate, String\?>\(\s*this,\s*Late,"
+                  r"\s*__TR.tString,\s*'last',\s*true,",
+                ),
+              ),
+            ]),
+          ),
+        },
+        onLog: (msg) {
+          _printToConsole(msg);
+        },
+      );
+    });
+
     test('EnableReflection: records', () async {
       var builder = ReflectionBuilder(verbose: true);
 

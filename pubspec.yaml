@@ -1,6 +1,6 @@
 name: reflection_factory
 description: Allows Dart reflection with an easy approach, even for third-party classes, using code generation portable for all Dart platforms.
-version: 2.14.0
+version: 2.14.1
 homepage: https://github.com/gmpassos/reflection_factory
 
 environment:
@@ -8,9 +8,7 @@ environment:
 
 dependencies:
   build: ^5.0.0
-  # Capped: analyzer 14.8.0 reads `Folder.provider`, which build_runner 2.17.1's
-  # file system doesn't implement (see CHANGELOG 2.14.0).
-  analyzer: '>=14.5.0 <14.8.0'
+  analyzer: '>=14.5.0 <15.0.0'
   dart_style: '>=3.1.14 <3.1.15'
   meta: ^1.19.0
   mime: ^2.1.0
@@ -23,8 +21,8 @@ dependencies:
   logging: ^1.3.0
 
 dev_dependencies:
-  build_runner: ^2.17.1
-  build_test: ^3.5.23
+  build_runner: ^2.17.2
+  build_test: ^3.5.24
   lints: ^6.1.0
   pubspec_parse: ^1.7.0
   data_serializer: ^1.2.3
