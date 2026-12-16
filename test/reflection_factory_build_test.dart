@@ -624,6 +624,8 @@ void main() {
 
           import 'package:reflection_factory/reflection_factory.dart';
 
+          import 'other.dart' as o;
+
           part 'foo.reflection.g.dart';
 
           @EnableReflection()
@@ -635,6 +637,17 @@ void main() {
           @EnableReflection()
           class IntBox extends Box<int> {}
 
+          // Generic, fixing the superclass type argument: substituted too.
+          @EnableReflection()
+          class DoublePage<M> extends Box<double> {}
+
+          // A `typedef` from a prefixed import: qualified (`o.Check`).
+          @EnableReflection()
+          class CheckBox extends Box<o.Check> {}
+
+        ''',
+        '$_pkgName|lib/other.dart': '''
+          typedef Check = bool Function(int);
         ''',
       };
 
@@ -648,7 +661,7 @@ void main() {
         generateFor: {'$_pkgName|lib/foo.dart'},
         outputs: {
           '$_pkgName|lib/foo.reflection.g.dart': decodedMatches(
-            allOf(
+            allOf([
               contains('Box\$reflection'),
               contains('IntBox\$reflection'),
               // Through the generic `Box<T>`: `T` stays `dynamic`.
@@ -657,7 +670,12 @@ void main() {
               // Through `IntBox extends Box<int>`: substituted (since 2.14.1).
               contains('__TR.tInt'),
               contains('__TR.tListInt'),
-            ),
+              // Through the generic `DoublePage<M> extends Box<double>`.
+              contains('__TR.tDouble'),
+              // The prefixed `typedef`, qualified.
+              contains('__TR<o.Check>(o.Check)'),
+              isNot(contains('__TR<Check>(Check)')),
+            ]),
           ),
         },
         onLog: (msg) {

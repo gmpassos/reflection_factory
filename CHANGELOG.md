@@ -15,15 +15,21 @@
   `String` to a `DateTime`, an `enum` or an `int`, or a JSON list (a
   `List<dynamic>`) to a `List<User>` — even a `List<int>` of `int`s. Now they
   are decoded as for a field declared with that type.
-  - Only through a non-generic class: through a generic one (`Box<T>`, or
-    `Sub<T extends Base> extends Box<T>`) an instance can have any type
-    argument, so `T` stays `dynamic` (not its bound).
+  - Only a type argument fixed by the class declaration, also of a generic
+    class (`UserPage<M> extends Box<User>`). A type argument that is the
+    class's own type parameter (`Box<T>`, or
+    `Sub<T extends Base> extends Box<T>`) can be anything in an instance, so
+    `T` stays `dynamic` (not its bound).
   - The reflection of a type argument from another library is registered
     with the library's reflections ("Dependency reflections"), as for a
     declared field type. Types from prefixed imports are qualified.
   - Constructor parameters (`UserBox(super.items)`) already had the type
     argument.
   - Regenerate to apply: the generated `TypeReflection`s change.
+
+- Fix: the `TypeReflection` of a function `typedef` from a prefixed import
+  is qualified (`__TR<o.Check>(o.Check)`); it was written bare (`Check`),
+  which didn't compile.
 
 - `DartFormatter` of the generated code: enables the language experiments
   that `build_runner` enables (`--enable-experiment`), as the analyzer that

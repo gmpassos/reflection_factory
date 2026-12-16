@@ -94,6 +94,16 @@ TestMemberPageGF TestMemberPageGF$fromJson(Map<String, Object?> map) =>
 TestMemberPageGF TestMemberPageGF$fromJsonEncoded(String jsonEncoded) =>
     TestMemberPageGF$reflection.staticInstance.fromJsonEncoded(jsonEncoded);
 // ignore: non_constant_identifier_names
+TestMemberTaggedBoxGF TestMemberTaggedBoxGF$fromJson(
+  Map<String, Object?> map,
+) => TestMemberTaggedBoxGF$reflection.staticInstance.fromJson(map);
+// ignore: non_constant_identifier_names
+TestMemberTaggedBoxGF TestMemberTaggedBoxGF$fromJsonEncoded(
+  String jsonEncoded,
+) => TestMemberTaggedBoxGF$reflection.staticInstance.fromJsonEncoded(
+  jsonEncoded,
+);
+// ignore: non_constant_identifier_names
 TestPageGF TestPageGF$fromJson(Map<String, Object?> map) =>
     TestPageGF$reflection.staticInstance.fromJson(map);
 // ignore: non_constant_identifier_names
@@ -2255,6 +2265,295 @@ class TestMemberPageGF$reflection extends ClassReflection<TestMemberPageGF>
   ) => null;
 }
 
+class TestMemberTaggedBoxGF$reflection
+    extends ClassReflection<TestMemberTaggedBoxGF>
+    with __ReflectionMixin {
+  static final Expando<TestMemberTaggedBoxGF$reflection> _objectReflections =
+      Expando();
+
+  factory TestMemberTaggedBoxGF$reflection([TestMemberTaggedBoxGF? object]) {
+    if (object == null) return staticInstance;
+    return _objectReflections[object] ??= TestMemberTaggedBoxGF$reflection._(
+      object,
+    );
+  }
+
+  TestMemberTaggedBoxGF$reflection._([TestMemberTaggedBoxGF? object])
+    : super(TestMemberTaggedBoxGF, r'TestMemberTaggedBoxGF', object);
+
+  static bool _registered = false;
+  @override
+  void register() {
+    if (!_registered) {
+      _registered = true;
+      super.register();
+      _registerSiblingsReflection();
+    }
+  }
+
+  @override
+  Version get languageVersion => Version.parse('3.14.0');
+
+  @override
+  TestMemberTaggedBoxGF$reflection withObject([TestMemberTaggedBoxGF? obj]) =>
+      TestMemberTaggedBoxGF$reflection(obj)..setupInternalsWith(this);
+
+  static TestMemberTaggedBoxGF$reflection? _withoutObjectInstance;
+  @override
+  TestMemberTaggedBoxGF$reflection withoutObjectInstance() => staticInstance;
+
+  @override
+  Symbol? getSymbol(String? key) => _getSymbol(key);
+
+  static TestMemberTaggedBoxGF$reflection get staticInstance =>
+      _withoutObjectInstance ??= TestMemberTaggedBoxGF$reflection._();
+
+  @override
+  TestMemberTaggedBoxGF$reflection getStaticInstance() => staticInstance;
+
+  static bool _boot = false;
+  static void boot() {
+    if (_boot) return;
+    _boot = true;
+    TestMemberTaggedBoxGF$reflection.staticInstance;
+  }
+
+  @override
+  bool get hasDefaultConstructor => true;
+  @override
+  TestMemberTaggedBoxGF? createInstanceWithDefaultConstructor() =>
+      TestMemberTaggedBoxGF();
+
+  @override
+  bool get hasEmptyConstructor => false;
+  @override
+  TestMemberTaggedBoxGF? createInstanceWithEmptyConstructor() => null;
+  @override
+  bool get hasNoRequiredArgsConstructor => false;
+  @override
+  TestMemberTaggedBoxGF? createInstanceWithNoRequiredArgsConstructor() => null;
+
+  static const List<String> _constructorsNames = const <String>[''];
+
+  @override
+  List<String> get constructorsNames => _constructorsNames;
+
+  static final Map<String, ConstructorReflection<TestMemberTaggedBoxGF>>
+  _constructors = {};
+
+  @override
+  ConstructorReflection<TestMemberTaggedBoxGF>? constructor(
+    String constructorName,
+  ) {
+    var c = _constructors[constructorName];
+    if (c != null) return c;
+    c = _constructorImpl(constructorName);
+    if (c == null) return null;
+    _constructors[constructorName] = c;
+    return c;
+  }
+
+  ConstructorReflection<TestMemberTaggedBoxGF>? _constructorImpl(
+    String constructorName,
+  ) {
+    var lc = constructorName.trim().toLowerCase();
+
+    switch (lc) {
+      case '':
+        return ConstructorReflection<TestMemberTaggedBoxGF>(
+          this,
+          TestMemberTaggedBoxGF,
+          '',
+          () => TestMemberTaggedBoxGF.new,
+          null,
+          null,
+          null,
+          null,
+          invoker: (a) => TestMemberTaggedBoxGF(),
+        );
+      default:
+        return null;
+    }
+  }
+
+  static const List<Object> _classAnnotations = <Object>[];
+
+  @override
+  List<Object> get classAnnotations => _classAnnotations;
+
+  static const List<Type> _supperTypes = const <Type>[TestBoxGF];
+
+  @override
+  List<Type> get supperTypes => _supperTypes;
+
+  @override
+  bool get hasMethodToJson => false;
+
+  @override
+  Object? callMethodToJson([TestMemberTaggedBoxGF? obj]) => null;
+
+  static const List<String> _fieldsNames = const <String>[
+    'items',
+    'tag',
+    'value',
+  ];
+
+  @override
+  List<String> get fieldsNames => _fieldsNames;
+
+  static final Map<String, FieldReflection<TestMemberTaggedBoxGF, dynamic>>
+  _fieldsNoObject = {};
+
+  final Map<String, FieldReflection<TestMemberTaggedBoxGF, dynamic>>
+  _fieldsObject = {};
+
+  @override
+  FieldReflection<TestMemberTaggedBoxGF, T>? field<T>(
+    String fieldName, [
+    TestMemberTaggedBoxGF? obj,
+  ]) {
+    if (obj == null) {
+      if (object != null) {
+        return _fieldObjectImpl<T>(fieldName);
+      } else {
+        return _fieldNoObjectImpl<T>(fieldName);
+      }
+    } else if (identical(obj, object)) {
+      return _fieldObjectImpl<T>(fieldName);
+    }
+    return _fieldNoObjectImpl<T>(fieldName)?.withObject(obj);
+  }
+
+  FieldReflection<TestMemberTaggedBoxGF, T>? _fieldNoObjectImpl<T>(
+    String fieldName,
+  ) {
+    final f = _fieldsNoObject[fieldName];
+    if (f != null) {
+      return f as FieldReflection<TestMemberTaggedBoxGF, T>;
+    }
+    final f2 = _fieldImpl(fieldName, null);
+    if (f2 == null) return null;
+    _fieldsNoObject[fieldName] = f2;
+    return f2 as FieldReflection<TestMemberTaggedBoxGF, T>;
+  }
+
+  FieldReflection<TestMemberTaggedBoxGF, T>? _fieldObjectImpl<T>(
+    String fieldName,
+  ) {
+    final f = _fieldsObject[fieldName];
+    if (f != null) {
+      return f as FieldReflection<TestMemberTaggedBoxGF, T>;
+    }
+    var f2 = _fieldNoObjectImpl<T>(fieldName);
+    if (f2 == null) return null;
+    f2 = f2.withObject(object!);
+    _fieldsObject[fieldName] = f2;
+    return f2;
+  }
+
+  FieldReflection<TestMemberTaggedBoxGF, dynamic>? _fieldImpl(
+    String fieldName,
+    TestMemberTaggedBoxGF? obj,
+  ) {
+    obj ??= object;
+
+    var lc = fieldName.trim().toLowerCase();
+
+    switch (lc) {
+      case 'tag':
+        return FieldReflection<TestMemberTaggedBoxGF, dynamic>(
+          this,
+          TestMemberTaggedBoxGF,
+          __TR.tDynamic,
+          'tag',
+          true,
+          (o) =>
+              () => o!.tag,
+          (o) =>
+              (v) => o!.tag = v,
+          obj,
+          false,
+        );
+      case 'value':
+        return FieldReflection<TestMemberTaggedBoxGF, TestMemberGF?>(
+          this,
+          TestBoxGF,
+          const __TR<TestMemberGF>(TestMemberGF),
+          'value',
+          true,
+          (o) =>
+              () => o!.value,
+          (o) =>
+              (v) => o!.value = v,
+          obj,
+          false,
+        );
+      case 'items':
+        return FieldReflection<TestMemberTaggedBoxGF, List<TestMemberGF>>(
+          this,
+          TestBoxGF,
+          const __TR<List<TestMemberGF>>(List, <__TR>[
+            __TR<TestMemberGF>(TestMemberGF),
+          ]),
+          'items',
+          false,
+          (o) =>
+              () => o!.items,
+          (o) =>
+              (v) => o!.items = v,
+          obj,
+          false,
+        );
+      default:
+        return null;
+    }
+  }
+
+  @override
+  Map<String, dynamic> getFieldsValues(
+    TestMemberTaggedBoxGF? obj, {
+    bool withHashCode = false,
+  }) {
+    obj ??= object;
+    return <String, dynamic>{
+      'tag': obj?.tag,
+      'value': obj?.value,
+      'items': obj?.items,
+      if (withHashCode) 'hashCode': obj?.hashCode,
+    };
+  }
+
+  static const List<String> _staticFieldsNames = const <String>[];
+
+  @override
+  List<String> get staticFieldsNames => _staticFieldsNames;
+
+  @override
+  StaticFieldReflection<TestMemberTaggedBoxGF, T>? staticField<T>(
+    String fieldName,
+  ) => null;
+
+  static const List<String> _methodsNames = const <String>[];
+
+  @override
+  List<String> get methodsNames => _methodsNames;
+
+  @override
+  MethodReflection<TestMemberTaggedBoxGF, R>? method<R>(
+    String methodName, [
+    TestMemberTaggedBoxGF? obj,
+  ]) => null;
+  static const List<String> _staticMethodsNames = const <String>[];
+
+  @override
+  List<String> get staticMethodsNames => _staticMethodsNames;
+
+  @override
+  StaticMethodReflection<TestMemberTaggedBoxGF, R>? staticMethod<R>(
+    String methodName,
+  ) => null;
+}
+
 class TestPageGF$reflection extends ClassReflection<TestPageGF>
     with __ReflectionMixin {
   static final Expando<TestPageGF$reflection> _objectReflections = Expando();
@@ -2991,6 +3290,33 @@ extension TestMemberPageGF$reflectionExtension on TestMemberPageGF {
       .toJsonFromFields(duplicatedEntitiesAsID: duplicatedEntitiesAsID);
 }
 
+extension TestMemberTaggedBoxGF$reflectionExtension on TestMemberTaggedBoxGF {
+  /// Returns a [ClassReflection] for type [TestMemberTaggedBoxGF]. (Generated by [ReflectionFactory])
+  ClassReflection<TestMemberTaggedBoxGF> get reflection =>
+      TestMemberTaggedBoxGF$reflection(this);
+
+  /// Returns a JSON for type [TestMemberTaggedBoxGF]. (Generated by [ReflectionFactory])
+  Object? toJson({bool duplicatedEntitiesAsID = false}) =>
+      reflection.toJson(null, null, duplicatedEntitiesAsID);
+
+  /// Returns a JSON [Map] for type [TestMemberTaggedBoxGF]. (Generated by [ReflectionFactory])
+  Map<String, dynamic>? toJsonMap({bool duplicatedEntitiesAsID = false}) =>
+      reflection.toJsonMap(duplicatedEntitiesAsID: duplicatedEntitiesAsID);
+
+  /// Returns an encoded JSON [String] for type [TestMemberTaggedBoxGF]. (Generated by [ReflectionFactory])
+  String toJsonEncoded({
+    bool pretty = false,
+    bool duplicatedEntitiesAsID = false,
+  }) => reflection.toJsonEncoded(
+    pretty: pretty,
+    duplicatedEntitiesAsID: duplicatedEntitiesAsID,
+  );
+
+  /// Returns a JSON for type [TestMemberTaggedBoxGF] using the class fields. (Generated by [ReflectionFactory])
+  Object? toJsonFromFields({bool duplicatedEntitiesAsID = false}) => reflection
+      .toJsonFromFields(duplicatedEntitiesAsID: duplicatedEntitiesAsID);
+}
+
 extension TestPageGF$reflectionExtension on TestPageGF {
   /// Returns a [ClassReflection] for type [TestPageGF]. (Generated by [ReflectionFactory])
   ClassReflection<TestPageGF> get reflection => TestPageGF$reflection(this);
@@ -3053,6 +3379,7 @@ List<Reflection> _listSiblingsReflection() => <Reflection>[
   TestMemberBoxGF$reflection(),
   TestMemberGF$reflection(),
   TestMemberPageGF$reflection(),
+  TestMemberTaggedBoxGF$reflection(),
   TestPageGF$reflection(),
   TestSubBoxGF$reflection(),
   // Dependency reflections:

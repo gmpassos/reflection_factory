@@ -48,6 +48,28 @@ void main() {
       expect(sub.field('items')!.type.arguments.single.isDynamicType, isTrue);
     });
 
+    test('a generic class fixing the superclass type argument', () {
+      // `TestMemberTaggedBoxGF<M> extends TestBoxGF<TestMemberGF>`: the
+      // inherited fields have the fixed type argument; its own `M` stays
+      // `dynamic`.
+      var tagged = TestMemberTaggedBoxGF$reflection();
+      expect(tagged.field('value')!.type.type, equals(TestMemberGF));
+      expect(
+        tagged.field('items')!.type.arguments.single.type,
+        equals(TestMemberGF),
+      );
+      expect(tagged.field('tag')!.type.isDynamicType, isTrue);
+
+      var box = TestMemberTaggedBoxGF$fromJson({
+        'value': member,
+        'items': [member],
+        'tag': 'x',
+      });
+      expect(box.value, isA<TestMemberGF>());
+      expect(box.items.single.name, equals('Ana'));
+      expect(box.tag, equals('x'));
+    });
+
     test('a type argument from another library is a dependency', () {
       // `TestAccountWithReflection` (another library) is reached only through
       // the inherited fields' types, so its reflection is registered with

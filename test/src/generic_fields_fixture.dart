@@ -46,6 +46,13 @@ class TestIntBoxGF extends TestBoxGF<int> {}
 @EnableReflection()
 class TestSubBoxGF<T extends Object> extends TestBoxGF<T> {}
 
+/// Generic itself, but fixing the superclass's type argument: every instance
+/// holds `TestMemberGF`s, whatever its own `M`.
+@EnableReflection()
+class TestMemberTaggedBoxGF<M> extends TestBoxGF<TestMemberGF> {
+  M? tag;
+}
+
 /// Final fields, through constructor parameters.
 @EnableReflection()
 class TestPageGF<T> {

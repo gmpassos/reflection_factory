@@ -3683,8 +3683,8 @@ class _Field extends _Element {
   /// assigned to a `T Function()` field without a cast.
   ///
   /// The field's `TypeReflection` ([typeAsCode]), used at runtime (e.g. to
-  /// decode JSON), is of its [valueType]: with the type arguments only of a
-  /// non-generic receiver, never with the bounds.
+  /// decode JSON), is of its [valueType]: with only the type arguments fixed by
+  /// the receiver's declaration, never with the bounds.
   String typeNameAsNullableCode(
     _TypeAliasTable typeAliasTable, {
     InterfaceElement? receiver,
@@ -3739,37 +3739,52 @@ class _Field extends _Element {
   /// from JSON), and of the reflections it refers to
   /// ([getTypesWithReflection]).
   ///
-  /// The declared type, unless it has a class type parameter that [receiver]
-  /// gives a type argument to ([_typeThroughRawReceiver]). Declared in
-  /// `class Box<T> { T? value; List<T> items; }`:
+  /// The declared type, unless it has a class type parameter that [receiver]'s
+  /// declaration gives a type argument to ([_typeThroughReceiverThisType]).
+  /// Declared in `class Box<T> { T? value; List<T> items; }`:
   ///
   /// | Reflected class                         | `value`   | `items`         |
   /// |-----------------------------------------|-----------|-----------------|
   /// | `class UserBox extends Box<User>`       | `User?`   | `List<User>`    |
+  /// | `class UserPage<M> extends Box<User>`   | `User?`   | `List<User>`    |
   /// | `class Box<T>`                          | `dynamic` | `List<dynamic>` |
   /// | `class Sub<T extends Base> extends Box<T>` | `dynamic` | `List<dynamic>` |
   ///
-  /// Only through a non-generic [receiver]: its declaration gives every type
-  /// argument of its superclasses, so each of its instances holds values of
-  /// that type. Through a generic one (`Box<T>`, `Sub<T extends Base>`),
-  /// an instance can have any type argument: building a value of the bound
-  /// (`Base`) could be the wrong type for a `Sub<SubBase>`, so `T` stays
-  /// `dynamic`, as declared.
+  /// Only a type argument fixed by the declaration (`Box<User>`, also in a
+  /// generic `UserPage<M>`): each instance holds values of that type. A type
+  /// argument that is [receiver]'s own type parameter (`Box<T>`,
+  /// `Sub<T extends Base>`) can be anything in an instance: building a value
+  /// of the bound (`Base`) could be the wrong type for a `Sub<SubBase>`, so
+  /// `T` stays `dynamic`, as declared.
   ///
   /// Without [receiver], or if the type can't be read through it, the
   /// declared type.
   DartType valueType({InterfaceElement? receiver}) {
     var type = fieldElement.type;
-    if (receiver == null || receiver.typeParameters.isNotEmpty) return type;
-    if (!type.hasTypeParameter) return type;
+    if (receiver == null || !type.hasTypeParameter) return type;
 
-    var typeThroughReceiver = _typeThroughRawReceiver(receiver);
-    // Still with a type parameter: a generic function type (`R Function<R>()`).
+    var typeThroughReceiver = _typeThroughReceiverThisType(receiver);
+    // Still with a type parameter: one of [receiver]'s own (not fixed by its
+    // declaration), or of a generic function type (`R Function<R>()`).
     if (typeThroughReceiver == null || typeThroughReceiver.hasTypeParameter) {
       return type;
     }
     return typeThroughReceiver;
   }
+
+  /// This field's type as read through [receiver]'s `thisType`
+  /// (`UserPage<M>`, its type parameters as themselves): the superclasses'
+  /// type parameters substituted by the type arguments [receiver]'s
+  /// declaration gives them.
+  ///
+  /// Unlike [_typeThroughRawReceiver] (bounds), a type argument that is
+  /// [receiver]'s own type parameter stays a type parameter, so [valueType]
+  /// can tell `Sub<T> extends Box<T>` (`T`) from
+  /// `UserPage<M> extends Box<User>` (`User`).
+  ///
+  /// Returns `null` if [receiver] has no such getter.
+  DartType? _typeThroughReceiverThisType(InterfaceElement receiver) =>
+      receiver.thisType.lookUpGetter(name, receiver.library)?.returnType;
 
   /// Whether [valueType] refers to a type with reflection.
   bool isTypeWithReflection({InterfaceElement? receiver}) =>
@@ -4419,7 +4434,17 @@ extension _DartTypeExtension on DartType {
     if (self is FunctionType) {
       var alias = self.alias;
       if (alias != null) {
-        var name = alias.element.name;
+        // Qualified by its import prefix (`o.Check`), as in
+        // [_typeNameAsCodeImpl]: a bare `Check` isn't in scope in the
+        // generated code when it's imported with a prefix.
+        var aliasElement = alias.element;
+        var name = typeAliasTable.qualifyTypeName(
+          aliasElement.name ??
+              (throw StateError(
+                "Can't resolve `FunctionType` alias name: $alias",
+              )),
+          aliasElement,
+        );
         List<DartType> arguments = alias.typeArguments;
 
         if (arguments.isEmpty) {
