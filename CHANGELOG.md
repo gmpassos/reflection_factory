@@ -38,6 +38,17 @@
   instantiation, JSON decoding/encoding, and `enum`s with them. They already
   worked: no change in the generated code.
 
+- `analyzer`: `>=14.5.0 <14.8.0` → `>=14.5.0 <15.0.0` (14.8.0 allowed).
+  - The cap of 2.14.0 is lifted: `build_runner` 2.17.2 implements the
+    `Folder.provider` that analyzer 14.8.0 reads
+    ([#63](https://github.com/gmpassos/reflection_factory/issues/63)).
+    A project that keeps `build_runner` 2.17.1 locked with analyzer 14.8.0
+    can hit it again when a package isn't in its package config (e.g.
+    `build_test` sources in memory): upgrade `build_runner` to 2.17.2.
+  - The generated code is the same with analyzer 14.8.0.
+
+- dev: `build_runner` ^2.17.2, `build_test` ^3.5.24.
+
 ## 2.14.0
 
 Dependency upgrades. The generated code is unchanged apart from the builder
