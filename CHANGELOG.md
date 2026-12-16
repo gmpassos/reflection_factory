@@ -23,9 +23,18 @@
   - The reflection of a type argument from another library is registered
     with the library's reflections ("Dependency reflections"), as for a
     declared field type. Types from prefixed imports are qualified.
+  - The field's `nullable` follows the type argument too: `late T last`
+    through `extends Late<int?>` is nullable (`int?`).
   - Constructor parameters (`UserBox(super.items)`) already had the type
     argument.
   - Regenerate to apply: the generated `TypeReflection`s change.
+
+- Fix: generated code that didn't compile when an inherited field's type
+  argument can't be named in the reflected class's library: given in
+  another library (`AccBox extends Box<Acc>`), reflected for
+  `SpecialBox extends AccBox` in a library that doesn't import `Acc`. The
+  field's static type (`V`, since 2.12.x) named `Acc`; it is now `dynamic`,
+  as its `TypeReflection`.
 
 - Fix: the `TypeReflection` of a function `typedef` from a prefixed import
   is qualified (`__TR<o.Check>(o.Check)`); it was written bare (`Check`),

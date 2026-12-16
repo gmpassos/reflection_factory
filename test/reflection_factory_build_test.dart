@@ -625,6 +625,7 @@ void main() {
           import 'package:reflection_factory/reflection_factory.dart';
 
           import 'other.dart' as o;
+          import 'account_box.dart';
 
           part 'foo.reflection.g.dart';
 
@@ -645,9 +646,33 @@ void main() {
           @EnableReflection()
           class CheckBox extends Box<o.Check> {}
 
+          // `Account` is given in `account_box.dart`, not imported here:
+          // `dynamic`, and no `Account\$reflection()` dependency.
+          @EnableReflection()
+          class SpecialBox extends AccountBox {}
+
+          class Late<T> {
+            late T last;
+          }
+
+          // `last` is `String?`: nullable, as its `TypeReflection`.
+          @EnableReflection()
+          class NullableLate extends Late<String?> {}
+
         ''',
         '$_pkgName|lib/other.dart': '''
           typedef Check = bool Function(int);
+        ''',
+        '$_pkgName|lib/account.dart': '''
+          class Account {
+            String name = '';
+          }
+        ''',
+        '$_pkgName|lib/account_box.dart': '''
+          import 'account.dart';
+          import 'foo.dart';
+
+          class AccountBox extends Box<Account> {}
         ''',
       };
 
@@ -675,6 +700,18 @@ void main() {
               // The prefixed `typedef`, qualified.
               contains('__TR<o.Check>(o.Check)'),
               isNot(contains('__TR<Check>(Check)')),
+              // `Account` can't be named here: `dynamic` (`V` included).
+              contains('FieldReflection<SpecialBox, dynamic>('),
+              isNot(contains('Account?')),
+              isNot(contains('__TR<Account>')),
+              isNot(contains('Account\$reflection()')),
+              // `late T last` as `String?`: `nullable` is `true`.
+              matches(
+                RegExp(
+                  r"FieldReflection<NullableLate, String\?>\(\s*this,\s*Late,"
+                  r"\s*__TR.tString,\s*'last',\s*true,",
+                ),
+              ),
             ]),
           ),
         },

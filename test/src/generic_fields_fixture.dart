@@ -53,6 +53,16 @@ class TestMemberTaggedBoxGF<M> extends TestBoxGF<TestMemberGF> {
   M? tag;
 }
 
+/// A `late T` (not nullable as declared) given a nullable type argument.
+@EnableReflection()
+class TestLateBoxGF<T> {
+  late T last;
+}
+
+/// `last` is `int?`: it can hold `null`.
+@EnableReflection()
+class TestNullableIntLateBoxGF extends TestLateBoxGF<int?> {}
+
 /// Final fields, through constructor parameters.
 @EnableReflection()
 class TestPageGF<T> {

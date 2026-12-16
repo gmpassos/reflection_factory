@@ -2,6 +2,7 @@ import 'package:reflection_factory/reflection_factory.dart';
 import 'package:test/test.dart';
 
 import 'src/generic_fields_fixture.dart';
+import 'src/generic_fields_sub_fixture.dart';
 import 'src/instantiate_fixture.dart';
 
 /// A field declared with a class type parameter (`T? value`, `List<T> items`
@@ -46,6 +47,38 @@ void main() {
       var sub = TestSubBoxGF$reflection();
       expect(sub.field('value')!.type.isDynamicType, isTrue);
       expect(sub.field('items')!.type.arguments.single.isDynamicType, isTrue);
+    });
+
+    test('a type argument the generating library can\'t name: `dynamic`', () {
+      // `TestSpecialAccountBoxGF extends TestAccountBoxGF`, in a library that
+      // doesn't import `TestAccountWithReflection`: its generated part
+      // compiles (this test does), with the inherited fields as `dynamic`.
+      var special = TestSpecialAccountBoxGF$reflection();
+      expect(special.field('value')!.type.isDynamicType, isTrue);
+      expect(
+        special.field('items')!.type.arguments.single.isDynamicType,
+        isTrue,
+      );
+
+      // A value already of the type is still set:
+      var account = TestAccountWithReflection.basic('Joe', 'j@mail');
+      var box = TestSpecialAccountBoxGF();
+      // (`<dynamic>`: the field's static type, as reflected here.)
+      special.withObject(box).setField<dynamic>('value', account);
+      expect(box.value, same(account));
+    });
+
+    test('`nullable` follows the type argument (`late T` as `int?`)', () {
+      var field = TestNullableIntLateBoxGF$reflection().field('last')!;
+      expect(field.type.type, equals(int));
+      expect(field.nullable, isTrue);
+
+      var box = TestNullableIntLateBoxGF$fromJson({'last': null});
+      expect(box.last, isNull);
+      expect(TestNullableIntLateBoxGF$fromJson({'last': '3'}).last, equals(3));
+
+      // Through the generic class, as declared (`T`, not nullable):
+      expect(TestLateBoxGF$reflection().field('last')!.nullable, isFalse);
     });
 
     test('a generic class fixing the superclass type argument', () {

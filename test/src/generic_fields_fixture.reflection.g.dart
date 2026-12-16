@@ -67,6 +67,12 @@ TestIntBoxGF TestIntBoxGF$fromJson(Map<String, Object?> map) =>
 TestIntBoxGF TestIntBoxGF$fromJsonEncoded(String jsonEncoded) =>
     TestIntBoxGF$reflection.staticInstance.fromJsonEncoded(jsonEncoded);
 // ignore: non_constant_identifier_names
+TestLateBoxGF TestLateBoxGF$fromJson(Map<String, Object?> map) =>
+    TestLateBoxGF$reflection.staticInstance.fromJson(map);
+// ignore: non_constant_identifier_names
+TestLateBoxGF TestLateBoxGF$fromJsonEncoded(String jsonEncoded) =>
+    TestLateBoxGF$reflection.staticInstance.fromJsonEncoded(jsonEncoded);
+// ignore: non_constant_identifier_names
 TestLevelBoxGF TestLevelBoxGF$fromJson(Map<String, Object?> map) =>
     TestLevelBoxGF$reflection.staticInstance.fromJson(map);
 // ignore: non_constant_identifier_names
@@ -101,6 +107,16 @@ TestMemberTaggedBoxGF TestMemberTaggedBoxGF$fromJson(
 TestMemberTaggedBoxGF TestMemberTaggedBoxGF$fromJsonEncoded(
   String jsonEncoded,
 ) => TestMemberTaggedBoxGF$reflection.staticInstance.fromJsonEncoded(
+  jsonEncoded,
+);
+// ignore: non_constant_identifier_names
+TestNullableIntLateBoxGF TestNullableIntLateBoxGF$fromJson(
+  Map<String, Object?> map,
+) => TestNullableIntLateBoxGF$reflection.staticInstance.fromJson(map);
+// ignore: non_constant_identifier_names
+TestNullableIntLateBoxGF TestNullableIntLateBoxGF$fromJsonEncoded(
+  String jsonEncoded,
+) => TestNullableIntLateBoxGF$reflection.staticInstance.fromJsonEncoded(
   jsonEncoded,
 );
 // ignore: non_constant_identifier_names
@@ -1136,6 +1152,246 @@ class TestIntBoxGF$reflection extends ClassReflection<TestIntBoxGF>
   @override
   StaticMethodReflection<TestIntBoxGF, R>? staticMethod<R>(String methodName) =>
       null;
+}
+
+class TestLateBoxGF$reflection extends ClassReflection<TestLateBoxGF>
+    with __ReflectionMixin {
+  static final Expando<TestLateBoxGF$reflection> _objectReflections = Expando();
+
+  factory TestLateBoxGF$reflection([TestLateBoxGF? object]) {
+    if (object == null) return staticInstance;
+    return _objectReflections[object] ??= TestLateBoxGF$reflection._(object);
+  }
+
+  TestLateBoxGF$reflection._([TestLateBoxGF? object])
+    : super(TestLateBoxGF, r'TestLateBoxGF', object);
+
+  static bool _registered = false;
+  @override
+  void register() {
+    if (!_registered) {
+      _registered = true;
+      super.register();
+      _registerSiblingsReflection();
+    }
+  }
+
+  @override
+  Version get languageVersion => Version.parse('3.14.0');
+
+  @override
+  TestLateBoxGF$reflection withObject([TestLateBoxGF? obj]) =>
+      TestLateBoxGF$reflection(obj)..setupInternalsWith(this);
+
+  static TestLateBoxGF$reflection? _withoutObjectInstance;
+  @override
+  TestLateBoxGF$reflection withoutObjectInstance() => staticInstance;
+
+  @override
+  Symbol? getSymbol(String? key) => _getSymbol(key);
+
+  static TestLateBoxGF$reflection get staticInstance =>
+      _withoutObjectInstance ??= TestLateBoxGF$reflection._();
+
+  @override
+  TestLateBoxGF$reflection getStaticInstance() => staticInstance;
+
+  static bool _boot = false;
+  static void boot() {
+    if (_boot) return;
+    _boot = true;
+    TestLateBoxGF$reflection.staticInstance;
+  }
+
+  @override
+  bool get hasDefaultConstructor => true;
+  @override
+  TestLateBoxGF? createInstanceWithDefaultConstructor() => TestLateBoxGF();
+
+  @override
+  bool get hasEmptyConstructor => false;
+  @override
+  TestLateBoxGF? createInstanceWithEmptyConstructor() => null;
+  @override
+  bool get hasNoRequiredArgsConstructor => false;
+  @override
+  TestLateBoxGF? createInstanceWithNoRequiredArgsConstructor() => null;
+
+  static const List<String> _constructorsNames = const <String>[''];
+
+  @override
+  List<String> get constructorsNames => _constructorsNames;
+
+  static final Map<String, ConstructorReflection<TestLateBoxGF>> _constructors =
+      {};
+
+  @override
+  ConstructorReflection<TestLateBoxGF>? constructor(String constructorName) {
+    var c = _constructors[constructorName];
+    if (c != null) return c;
+    c = _constructorImpl(constructorName);
+    if (c == null) return null;
+    _constructors[constructorName] = c;
+    return c;
+  }
+
+  ConstructorReflection<TestLateBoxGF>? _constructorImpl(
+    String constructorName,
+  ) {
+    var lc = constructorName.trim().toLowerCase();
+
+    switch (lc) {
+      case '':
+        return ConstructorReflection<TestLateBoxGF>(
+          this,
+          TestLateBoxGF,
+          '',
+          () => TestLateBoxGF.new,
+          null,
+          null,
+          null,
+          null,
+          invoker: (a) => TestLateBoxGF(),
+        );
+      default:
+        return null;
+    }
+  }
+
+  static const List<Object> _classAnnotations = <Object>[];
+
+  @override
+  List<Object> get classAnnotations => _classAnnotations;
+
+  static const List<Type> _supperTypes = const <Type>[];
+
+  @override
+  List<Type> get supperTypes => _supperTypes;
+
+  @override
+  bool get hasMethodToJson => false;
+
+  @override
+  Object? callMethodToJson([TestLateBoxGF? obj]) => null;
+
+  static const List<String> _fieldsNames = const <String>['last'];
+
+  @override
+  List<String> get fieldsNames => _fieldsNames;
+
+  static final Map<String, FieldReflection<TestLateBoxGF, dynamic>>
+  _fieldsNoObject = {};
+
+  final Map<String, FieldReflection<TestLateBoxGF, dynamic>> _fieldsObject = {};
+
+  @override
+  FieldReflection<TestLateBoxGF, T>? field<T>(
+    String fieldName, [
+    TestLateBoxGF? obj,
+  ]) {
+    if (obj == null) {
+      if (object != null) {
+        return _fieldObjectImpl<T>(fieldName);
+      } else {
+        return _fieldNoObjectImpl<T>(fieldName);
+      }
+    } else if (identical(obj, object)) {
+      return _fieldObjectImpl<T>(fieldName);
+    }
+    return _fieldNoObjectImpl<T>(fieldName)?.withObject(obj);
+  }
+
+  FieldReflection<TestLateBoxGF, T>? _fieldNoObjectImpl<T>(String fieldName) {
+    final f = _fieldsNoObject[fieldName];
+    if (f != null) {
+      return f as FieldReflection<TestLateBoxGF, T>;
+    }
+    final f2 = _fieldImpl(fieldName, null);
+    if (f2 == null) return null;
+    _fieldsNoObject[fieldName] = f2;
+    return f2 as FieldReflection<TestLateBoxGF, T>;
+  }
+
+  FieldReflection<TestLateBoxGF, T>? _fieldObjectImpl<T>(String fieldName) {
+    final f = _fieldsObject[fieldName];
+    if (f != null) {
+      return f as FieldReflection<TestLateBoxGF, T>;
+    }
+    var f2 = _fieldNoObjectImpl<T>(fieldName);
+    if (f2 == null) return null;
+    f2 = f2.withObject(object!);
+    _fieldsObject[fieldName] = f2;
+    return f2;
+  }
+
+  FieldReflection<TestLateBoxGF, dynamic>? _fieldImpl(
+    String fieldName,
+    TestLateBoxGF? obj,
+  ) {
+    obj ??= object;
+
+    var lc = fieldName.trim().toLowerCase();
+
+    switch (lc) {
+      case 'last':
+        return FieldReflection<TestLateBoxGF, dynamic>(
+          this,
+          TestLateBoxGF,
+          __TR.tDynamic,
+          'last',
+          false,
+          (o) =>
+              () => o!.last,
+          (o) =>
+              (v) => o!.last = v,
+          obj,
+          false,
+        );
+      default:
+        return null;
+    }
+  }
+
+  @override
+  Map<String, dynamic> getFieldsValues(
+    TestLateBoxGF? obj, {
+    bool withHashCode = false,
+  }) {
+    obj ??= object;
+    return <String, dynamic>{
+      'last': obj?.last,
+      if (withHashCode) 'hashCode': obj?.hashCode,
+    };
+  }
+
+  static const List<String> _staticFieldsNames = const <String>[];
+
+  @override
+  List<String> get staticFieldsNames => _staticFieldsNames;
+
+  @override
+  StaticFieldReflection<TestLateBoxGF, T>? staticField<T>(String fieldName) =>
+      null;
+
+  static const List<String> _methodsNames = const <String>[];
+
+  @override
+  List<String> get methodsNames => _methodsNames;
+
+  @override
+  MethodReflection<TestLateBoxGF, R>? method<R>(
+    String methodName, [
+    TestLateBoxGF? obj,
+  ]) => null;
+  static const List<String> _staticMethodsNames = const <String>[];
+
+  @override
+  List<String> get staticMethodsNames => _staticMethodsNames;
+
+  @override
+  StaticMethodReflection<TestLateBoxGF, R>? staticMethod<R>(
+    String methodName,
+  ) => null;
 }
 
 class TestLevelBoxGF$reflection extends ClassReflection<TestLevelBoxGF>
@@ -2554,6 +2810,263 @@ class TestMemberTaggedBoxGF$reflection
   ) => null;
 }
 
+class TestNullableIntLateBoxGF$reflection
+    extends ClassReflection<TestNullableIntLateBoxGF>
+    with __ReflectionMixin {
+  static final Expando<TestNullableIntLateBoxGF$reflection> _objectReflections =
+      Expando();
+
+  factory TestNullableIntLateBoxGF$reflection([
+    TestNullableIntLateBoxGF? object,
+  ]) {
+    if (object == null) return staticInstance;
+    return _objectReflections[object] ??= TestNullableIntLateBoxGF$reflection._(
+      object,
+    );
+  }
+
+  TestNullableIntLateBoxGF$reflection._([TestNullableIntLateBoxGF? object])
+    : super(TestNullableIntLateBoxGF, r'TestNullableIntLateBoxGF', object);
+
+  static bool _registered = false;
+  @override
+  void register() {
+    if (!_registered) {
+      _registered = true;
+      super.register();
+      _registerSiblingsReflection();
+    }
+  }
+
+  @override
+  Version get languageVersion => Version.parse('3.14.0');
+
+  @override
+  TestNullableIntLateBoxGF$reflection withObject([
+    TestNullableIntLateBoxGF? obj,
+  ]) => TestNullableIntLateBoxGF$reflection(obj)..setupInternalsWith(this);
+
+  static TestNullableIntLateBoxGF$reflection? _withoutObjectInstance;
+  @override
+  TestNullableIntLateBoxGF$reflection withoutObjectInstance() => staticInstance;
+
+  @override
+  Symbol? getSymbol(String? key) => _getSymbol(key);
+
+  static TestNullableIntLateBoxGF$reflection get staticInstance =>
+      _withoutObjectInstance ??= TestNullableIntLateBoxGF$reflection._();
+
+  @override
+  TestNullableIntLateBoxGF$reflection getStaticInstance() => staticInstance;
+
+  static bool _boot = false;
+  static void boot() {
+    if (_boot) return;
+    _boot = true;
+    TestNullableIntLateBoxGF$reflection.staticInstance;
+  }
+
+  @override
+  bool get hasDefaultConstructor => true;
+  @override
+  TestNullableIntLateBoxGF? createInstanceWithDefaultConstructor() =>
+      TestNullableIntLateBoxGF();
+
+  @override
+  bool get hasEmptyConstructor => false;
+  @override
+  TestNullableIntLateBoxGF? createInstanceWithEmptyConstructor() => null;
+  @override
+  bool get hasNoRequiredArgsConstructor => false;
+  @override
+  TestNullableIntLateBoxGF? createInstanceWithNoRequiredArgsConstructor() =>
+      null;
+
+  static const List<String> _constructorsNames = const <String>[''];
+
+  @override
+  List<String> get constructorsNames => _constructorsNames;
+
+  static final Map<String, ConstructorReflection<TestNullableIntLateBoxGF>>
+  _constructors = {};
+
+  @override
+  ConstructorReflection<TestNullableIntLateBoxGF>? constructor(
+    String constructorName,
+  ) {
+    var c = _constructors[constructorName];
+    if (c != null) return c;
+    c = _constructorImpl(constructorName);
+    if (c == null) return null;
+    _constructors[constructorName] = c;
+    return c;
+  }
+
+  ConstructorReflection<TestNullableIntLateBoxGF>? _constructorImpl(
+    String constructorName,
+  ) {
+    var lc = constructorName.trim().toLowerCase();
+
+    switch (lc) {
+      case '':
+        return ConstructorReflection<TestNullableIntLateBoxGF>(
+          this,
+          TestNullableIntLateBoxGF,
+          '',
+          () => TestNullableIntLateBoxGF.new,
+          null,
+          null,
+          null,
+          null,
+          invoker: (a) => TestNullableIntLateBoxGF(),
+        );
+      default:
+        return null;
+    }
+  }
+
+  static const List<Object> _classAnnotations = <Object>[];
+
+  @override
+  List<Object> get classAnnotations => _classAnnotations;
+
+  static const List<Type> _supperTypes = const <Type>[TestLateBoxGF];
+
+  @override
+  List<Type> get supperTypes => _supperTypes;
+
+  @override
+  bool get hasMethodToJson => false;
+
+  @override
+  Object? callMethodToJson([TestNullableIntLateBoxGF? obj]) => null;
+
+  static const List<String> _fieldsNames = const <String>['last'];
+
+  @override
+  List<String> get fieldsNames => _fieldsNames;
+
+  static final Map<String, FieldReflection<TestNullableIntLateBoxGF, dynamic>>
+  _fieldsNoObject = {};
+
+  final Map<String, FieldReflection<TestNullableIntLateBoxGF, dynamic>>
+  _fieldsObject = {};
+
+  @override
+  FieldReflection<TestNullableIntLateBoxGF, T>? field<T>(
+    String fieldName, [
+    TestNullableIntLateBoxGF? obj,
+  ]) {
+    if (obj == null) {
+      if (object != null) {
+        return _fieldObjectImpl<T>(fieldName);
+      } else {
+        return _fieldNoObjectImpl<T>(fieldName);
+      }
+    } else if (identical(obj, object)) {
+      return _fieldObjectImpl<T>(fieldName);
+    }
+    return _fieldNoObjectImpl<T>(fieldName)?.withObject(obj);
+  }
+
+  FieldReflection<TestNullableIntLateBoxGF, T>? _fieldNoObjectImpl<T>(
+    String fieldName,
+  ) {
+    final f = _fieldsNoObject[fieldName];
+    if (f != null) {
+      return f as FieldReflection<TestNullableIntLateBoxGF, T>;
+    }
+    final f2 = _fieldImpl(fieldName, null);
+    if (f2 == null) return null;
+    _fieldsNoObject[fieldName] = f2;
+    return f2 as FieldReflection<TestNullableIntLateBoxGF, T>;
+  }
+
+  FieldReflection<TestNullableIntLateBoxGF, T>? _fieldObjectImpl<T>(
+    String fieldName,
+  ) {
+    final f = _fieldsObject[fieldName];
+    if (f != null) {
+      return f as FieldReflection<TestNullableIntLateBoxGF, T>;
+    }
+    var f2 = _fieldNoObjectImpl<T>(fieldName);
+    if (f2 == null) return null;
+    f2 = f2.withObject(object!);
+    _fieldsObject[fieldName] = f2;
+    return f2;
+  }
+
+  FieldReflection<TestNullableIntLateBoxGF, dynamic>? _fieldImpl(
+    String fieldName,
+    TestNullableIntLateBoxGF? obj,
+  ) {
+    obj ??= object;
+
+    var lc = fieldName.trim().toLowerCase();
+
+    switch (lc) {
+      case 'last':
+        return FieldReflection<TestNullableIntLateBoxGF, int?>(
+          this,
+          TestLateBoxGF,
+          __TR.tInt,
+          'last',
+          true,
+          (o) =>
+              () => o!.last,
+          (o) =>
+              (v) => o!.last = v,
+          obj,
+          false,
+        );
+      default:
+        return null;
+    }
+  }
+
+  @override
+  Map<String, dynamic> getFieldsValues(
+    TestNullableIntLateBoxGF? obj, {
+    bool withHashCode = false,
+  }) {
+    obj ??= object;
+    return <String, dynamic>{
+      'last': obj?.last,
+      if (withHashCode) 'hashCode': obj?.hashCode,
+    };
+  }
+
+  static const List<String> _staticFieldsNames = const <String>[];
+
+  @override
+  List<String> get staticFieldsNames => _staticFieldsNames;
+
+  @override
+  StaticFieldReflection<TestNullableIntLateBoxGF, T>? staticField<T>(
+    String fieldName,
+  ) => null;
+
+  static const List<String> _methodsNames = const <String>[];
+
+  @override
+  List<String> get methodsNames => _methodsNames;
+
+  @override
+  MethodReflection<TestNullableIntLateBoxGF, R>? method<R>(
+    String methodName, [
+    TestNullableIntLateBoxGF? obj,
+  ]) => null;
+  static const List<String> _staticMethodsNames = const <String>[];
+
+  @override
+  List<String> get staticMethodsNames => _staticMethodsNames;
+
+  @override
+  StaticMethodReflection<TestNullableIntLateBoxGF, R>? staticMethod<R>(
+    String methodName,
+  ) => null;
+}
+
 class TestPageGF$reflection extends ClassReflection<TestPageGF>
     with __ReflectionMixin {
   static final Expando<TestPageGF$reflection> _objectReflections = Expando();
@@ -3165,6 +3678,33 @@ extension TestIntBoxGF$reflectionExtension on TestIntBoxGF {
       .toJsonFromFields(duplicatedEntitiesAsID: duplicatedEntitiesAsID);
 }
 
+extension TestLateBoxGF$reflectionExtension on TestLateBoxGF {
+  /// Returns a [ClassReflection] for type [TestLateBoxGF]. (Generated by [ReflectionFactory])
+  ClassReflection<TestLateBoxGF> get reflection =>
+      TestLateBoxGF$reflection(this);
+
+  /// Returns a JSON for type [TestLateBoxGF]. (Generated by [ReflectionFactory])
+  Object? toJson({bool duplicatedEntitiesAsID = false}) =>
+      reflection.toJson(null, null, duplicatedEntitiesAsID);
+
+  /// Returns a JSON [Map] for type [TestLateBoxGF]. (Generated by [ReflectionFactory])
+  Map<String, dynamic>? toJsonMap({bool duplicatedEntitiesAsID = false}) =>
+      reflection.toJsonMap(duplicatedEntitiesAsID: duplicatedEntitiesAsID);
+
+  /// Returns an encoded JSON [String] for type [TestLateBoxGF]. (Generated by [ReflectionFactory])
+  String toJsonEncoded({
+    bool pretty = false,
+    bool duplicatedEntitiesAsID = false,
+  }) => reflection.toJsonEncoded(
+    pretty: pretty,
+    duplicatedEntitiesAsID: duplicatedEntitiesAsID,
+  );
+
+  /// Returns a JSON for type [TestLateBoxGF] using the class fields. (Generated by [ReflectionFactory])
+  Object? toJsonFromFields({bool duplicatedEntitiesAsID = false}) => reflection
+      .toJsonFromFields(duplicatedEntitiesAsID: duplicatedEntitiesAsID);
+}
+
 extension TestLevelBoxGF$reflectionExtension on TestLevelBoxGF {
   /// Returns a [ClassReflection] for type [TestLevelBoxGF]. (Generated by [ReflectionFactory])
   ClassReflection<TestLevelBoxGF> get reflection =>
@@ -3317,6 +3857,34 @@ extension TestMemberTaggedBoxGF$reflectionExtension on TestMemberTaggedBoxGF {
       .toJsonFromFields(duplicatedEntitiesAsID: duplicatedEntitiesAsID);
 }
 
+extension TestNullableIntLateBoxGF$reflectionExtension
+    on TestNullableIntLateBoxGF {
+  /// Returns a [ClassReflection] for type [TestNullableIntLateBoxGF]. (Generated by [ReflectionFactory])
+  ClassReflection<TestNullableIntLateBoxGF> get reflection =>
+      TestNullableIntLateBoxGF$reflection(this);
+
+  /// Returns a JSON for type [TestNullableIntLateBoxGF]. (Generated by [ReflectionFactory])
+  Object? toJson({bool duplicatedEntitiesAsID = false}) =>
+      reflection.toJson(null, null, duplicatedEntitiesAsID);
+
+  /// Returns a JSON [Map] for type [TestNullableIntLateBoxGF]. (Generated by [ReflectionFactory])
+  Map<String, dynamic>? toJsonMap({bool duplicatedEntitiesAsID = false}) =>
+      reflection.toJsonMap(duplicatedEntitiesAsID: duplicatedEntitiesAsID);
+
+  /// Returns an encoded JSON [String] for type [TestNullableIntLateBoxGF]. (Generated by [ReflectionFactory])
+  String toJsonEncoded({
+    bool pretty = false,
+    bool duplicatedEntitiesAsID = false,
+  }) => reflection.toJsonEncoded(
+    pretty: pretty,
+    duplicatedEntitiesAsID: duplicatedEntitiesAsID,
+  );
+
+  /// Returns a JSON for type [TestNullableIntLateBoxGF] using the class fields. (Generated by [ReflectionFactory])
+  Object? toJsonFromFields({bool duplicatedEntitiesAsID = false}) => reflection
+      .toJsonFromFields(duplicatedEntitiesAsID: duplicatedEntitiesAsID);
+}
+
 extension TestPageGF$reflectionExtension on TestPageGF {
   /// Returns a [ClassReflection] for type [TestPageGF]. (Generated by [ReflectionFactory])
   ClassReflection<TestPageGF> get reflection => TestPageGF$reflection(this);
@@ -3374,12 +3942,14 @@ List<Reflection> _listSiblingsReflection() => <Reflection>[
   TestBoxGF$reflection(),
   TestDateBoxGF$reflection(),
   TestIntBoxGF$reflection(),
+  TestLateBoxGF$reflection(),
   TestLevelBoxGF$reflection(),
   TestLevelGF$reflection(),
   TestMemberBoxGF$reflection(),
   TestMemberGF$reflection(),
   TestMemberPageGF$reflection(),
   TestMemberTaggedBoxGF$reflection(),
+  TestNullableIntLateBoxGF$reflection(),
   TestPageGF$reflection(),
   TestSubBoxGF$reflection(),
   // Dependency reflections:
