@@ -659,6 +659,14 @@ void main() {
           @EnableReflection()
           class NullableLate extends Late<String?> {}
 
+          // A function type without `typedef`, and a record: their types
+          // are checked to be nameable too.
+          @EnableReflection()
+          class FnBox extends Box<int Function(String)> {}
+
+          @EnableReflection()
+          class RecordBox extends Box<(int, {String s})> {}
+
         ''',
         '$_pkgName|lib/other.dart': '''
           typedef Check = bool Function(int);
@@ -702,6 +710,8 @@ void main() {
               isNot(contains('__TR<Check>(Check)')),
               // `Account` can't be named here: `dynamic` (`V` included).
               contains('FieldReflection<SpecialBox, dynamic>('),
+              contains('FieldReflection<FnBox, int Function(String)?>('),
+              contains('FieldReflection<RecordBox, (int, {String s})?>('),
               isNot(contains('Account?')),
               isNot(contains('__TR<Account>')),
               isNot(contains('Account\$reflection()')),
