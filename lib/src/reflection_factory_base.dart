@@ -1047,14 +1047,17 @@ abstract class ClassReflection<O> extends Reflection<O>
   /// The [ConstructorReflection]s already built by [constructor], by
   /// constructor name. Kept on the [getStaticInstance] (one per class): a
   /// constructor reflection doesn't depend on [object].
-  final Map<String, ConstructorReflection<O>> _constructorsCache = {};
+  ///
+  /// Created on first use, so only there: every `withObject` reflection
+  /// (kept per object) would otherwise carry an empty map.
+  Map<String, ConstructorReflection<O>>? _constructorsCache;
 
   /// Returns a [ConstructorReflection] for [constructorName].
   ///
   /// Built once per class by [constructorImpl] (generated code) and cached.
   /// Code generated before `2.15.0` overrides this method instead.
   ConstructorReflection<O>? constructor(String constructorName) {
-    var cache = getStaticInstance()._constructorsCache;
+    var cache = getStaticInstance()._constructorsCache ??= {};
     var c = cache[constructorName];
     if (c != null) return c;
     c = constructorImpl(constructorName);
@@ -1376,11 +1379,15 @@ abstract class ClassReflection<O> extends Reflection<O>
 
   /// The [FieldReflection]s without an object already built by [field], by
   /// field name. Used on the [getStaticInstance] (one per class).
-  final Map<String, FieldReflection<O, dynamic>> _fieldsNoObjectCache = {};
+  ///
+  /// Created on first use, so only there: every `withObject` reflection
+  /// (kept per object) would otherwise carry an empty map.
+  Map<String, FieldReflection<O, dynamic>>? _fieldsNoObjectCache;
 
   /// The [FieldReflection]s with this instance's [object], by field name:
-  /// [_fieldsNoObjectCache]'s ones `withObject(object)`.
-  final Map<String, FieldReflection<O, dynamic>> _fieldsObjectCache = {};
+  /// [_fieldsNoObjectCache]'s ones `withObject(object)`. Created on first
+  /// use (a reflection whose fields aren't looked up has none).
+  Map<String, FieldReflection<O, dynamic>>? _fieldsObjectCache;
 
   /// Returns a [FieldReflection] for [fieldName], with the optional associated [obj].
   ///
@@ -1403,7 +1410,7 @@ abstract class ClassReflection<O> extends Reflection<O>
   /// The [field] without an object: from [_fieldsNoObjectCache] of the
   /// [getStaticInstance], built by [fieldImpl] once.
   FieldReflection<O, T>? _fieldNoObject<T>(String fieldName) {
-    var cache = getStaticInstance()._fieldsNoObjectCache;
+    var cache = getStaticInstance()._fieldsNoObjectCache ??= {};
     var f = cache[fieldName];
     if (f != null) return f as FieldReflection<O, T>;
     var f2 = fieldImpl(fieldName, null);
@@ -1415,12 +1422,12 @@ abstract class ClassReflection<O> extends Reflection<O>
   /// The [field] with this instance's [object]: from [_fieldsObjectCache],
   /// or [_fieldNoObject] `withObject(object)`.
   FieldReflection<O, T>? _fieldObject<T>(String fieldName) {
-    var f = _fieldsObjectCache[fieldName];
+    var f = _fieldsObjectCache?[fieldName];
     if (f != null) return f as FieldReflection<O, T>;
     var f2 = _fieldNoObject<T>(fieldName);
     if (f2 == null) return null;
     f2 = f2.withObject(object as O);
-    _fieldsObjectCache[fieldName] = f2;
+    (_fieldsObjectCache ??= {})[fieldName] = f2;
     return f2;
   }
 
@@ -1582,11 +1589,15 @@ abstract class ClassReflection<O> extends Reflection<O>
 
   /// The [MethodReflection]s without an object already built by [method], by
   /// method name. Used on the [getStaticInstance] (one per class).
-  final Map<String, MethodReflection<O, dynamic>> _methodsNoObjectCache = {};
+  ///
+  /// Created on first use, so only there: every `withObject` reflection
+  /// (kept per object) would otherwise carry an empty map.
+  Map<String, MethodReflection<O, dynamic>>? _methodsNoObjectCache;
 
   /// The [MethodReflection]s with this instance's [object], by method name:
-  /// [_methodsNoObjectCache]'s ones `withObject(object)`.
-  final Map<String, MethodReflection<O, dynamic>> _methodsObjectCache = {};
+  /// [_methodsNoObjectCache]'s ones `withObject(object)`. Created on first
+  /// use (a reflection whose methods aren't looked up has none).
+  Map<String, MethodReflection<O, dynamic>>? _methodsObjectCache;
 
   /// Returns a [MethodReflection] for [methodName], with the optional associated [obj].
   ///
@@ -1609,7 +1620,7 @@ abstract class ClassReflection<O> extends Reflection<O>
   /// The [method] without an object: from [_methodsNoObjectCache] of the
   /// [getStaticInstance], built by [methodImpl] once.
   MethodReflection<O, R>? _methodNoObject<R>(String methodName) {
-    var cache = getStaticInstance()._methodsNoObjectCache;
+    var cache = getStaticInstance()._methodsNoObjectCache ??= {};
     var m = cache[methodName];
     if (m != null) return m as MethodReflection<O, R>;
     var m2 = methodImpl(methodName, null);
@@ -1621,12 +1632,12 @@ abstract class ClassReflection<O> extends Reflection<O>
   /// The [method] with this instance's [object]: from [_methodsObjectCache],
   /// or [_methodNoObject] `withObject(object)`.
   MethodReflection<O, R>? _methodObject<R>(String methodName) {
-    var m = _methodsObjectCache[methodName];
+    var m = _methodsObjectCache?[methodName];
     if (m != null) return m as MethodReflection<O, R>;
     var m2 = _methodNoObject<R>(methodName);
     if (m2 == null) return null;
     m2 = m2.withObject(object as O);
-    _methodsObjectCache[methodName] = m2;
+    (_methodsObjectCache ??= {})[methodName] = m2;
     return m2;
   }
 
