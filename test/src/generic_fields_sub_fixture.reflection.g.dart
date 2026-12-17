@@ -1,6 +1,6 @@
 //
 // GENERATED CODE - DO NOT MODIFY BY HAND!
-// BUILDER: reflection_factory/2.14.1
+// BUILDER: reflection_factory/2.15.0
 // BUILD COMMAND: dart run build_runner build
 //
 
@@ -22,11 +22,16 @@ typedef __TI<T> = TypeInfo<T>;
 typedef __PR = ParameterReflection;
 
 mixin __ReflectionMixin {
-  static final Version _version = Version.parse('2.14.1');
+  static final Version _version = Version.parse('2.15.0');
 
   Version get reflectionFactoryVersion => _version;
 
   List<Reflection> siblingsReflection() => _siblingsReflection();
+}
+
+abstract class __ClassReflectionBase<O> extends ClassReflection<O>
+    with __ReflectionMixin {
+  __ClassReflectionBase(super.classType, super.className, [super.object]);
 }
 
 Symbol? _getSymbol(String? key) => null;
@@ -42,8 +47,7 @@ TestSpecialAccountBoxGF TestSpecialAccountBoxGF$fromJsonEncoded(
 );
 
 class TestSpecialAccountBoxGF$reflection
-    extends ClassReflection<TestSpecialAccountBoxGF>
-    with __ReflectionMixin {
+    extends __ClassReflectionBase<TestSpecialAccountBoxGF> {
   static final Expando<TestSpecialAccountBoxGF$reflection> _objectReflections =
       Expando();
 
@@ -118,22 +122,8 @@ class TestSpecialAccountBoxGF$reflection
   @override
   List<String> get constructorsNames => _constructorsNames;
 
-  static final Map<String, ConstructorReflection<TestSpecialAccountBoxGF>>
-  _constructors = {};
-
   @override
-  ConstructorReflection<TestSpecialAccountBoxGF>? constructor(
-    String constructorName,
-  ) {
-    var c = _constructors[constructorName];
-    if (c != null) return c;
-    c = _constructorImpl(constructorName);
-    if (c == null) return null;
-    _constructors[constructorName] = c;
-    return c;
-  }
-
-  ConstructorReflection<TestSpecialAccountBoxGF>? _constructorImpl(
+  ConstructorReflection<TestSpecialAccountBoxGF>? constructorImpl(
     String constructorName,
   ) {
     var lc = constructorName.trim().toLowerCase();
@@ -180,57 +170,8 @@ class TestSpecialAccountBoxGF$reflection
   @override
   List<String> get fieldsNames => _fieldsNames;
 
-  static final Map<String, FieldReflection<TestSpecialAccountBoxGF, dynamic>>
-  _fieldsNoObject = {};
-
-  final Map<String, FieldReflection<TestSpecialAccountBoxGF, dynamic>>
-  _fieldsObject = {};
-
   @override
-  FieldReflection<TestSpecialAccountBoxGF, T>? field<T>(
-    String fieldName, [
-    TestSpecialAccountBoxGF? obj,
-  ]) {
-    if (obj == null) {
-      if (object != null) {
-        return _fieldObjectImpl<T>(fieldName);
-      } else {
-        return _fieldNoObjectImpl<T>(fieldName);
-      }
-    } else if (identical(obj, object)) {
-      return _fieldObjectImpl<T>(fieldName);
-    }
-    return _fieldNoObjectImpl<T>(fieldName)?.withObject(obj);
-  }
-
-  FieldReflection<TestSpecialAccountBoxGF, T>? _fieldNoObjectImpl<T>(
-    String fieldName,
-  ) {
-    final f = _fieldsNoObject[fieldName];
-    if (f != null) {
-      return f as FieldReflection<TestSpecialAccountBoxGF, T>;
-    }
-    final f2 = _fieldImpl(fieldName, null);
-    if (f2 == null) return null;
-    _fieldsNoObject[fieldName] = f2;
-    return f2 as FieldReflection<TestSpecialAccountBoxGF, T>;
-  }
-
-  FieldReflection<TestSpecialAccountBoxGF, T>? _fieldObjectImpl<T>(
-    String fieldName,
-  ) {
-    final f = _fieldsObject[fieldName];
-    if (f != null) {
-      return f as FieldReflection<TestSpecialAccountBoxGF, T>;
-    }
-    var f2 = _fieldNoObjectImpl<T>(fieldName);
-    if (f2 == null) return null;
-    f2 = f2.withObject(object!);
-    _fieldsObject[fieldName] = f2;
-    return f2;
-  }
-
-  FieldReflection<TestSpecialAccountBoxGF, dynamic>? _fieldImpl(
+  FieldReflection<TestSpecialAccountBoxGF, dynamic>? fieldImpl(
     String fieldName,
     TestSpecialAccountBoxGF? obj,
   ) {
@@ -240,35 +181,53 @@ class TestSpecialAccountBoxGF$reflection
 
     switch (lc) {
       case 'value':
-        return FieldReflection<TestSpecialAccountBoxGF, dynamic>(
+        return FieldReflection<TestSpecialAccountBoxGF, dynamic>.indexed(
           this,
           TestBoxGF,
           __TR.tDynamic,
           'value',
           true,
-          (o) =>
-              () => o!.value,
-          (o) =>
-              (v) => o!.value = v,
+          0,
+          _getFieldValue,
+          _setFieldValue,
           obj,
           false,
         );
       case 'items':
-        return FieldReflection<TestSpecialAccountBoxGF, dynamic>(
+        return FieldReflection<TestSpecialAccountBoxGF, dynamic>.indexed(
           this,
           TestBoxGF,
           __TR.tListDynamic,
           'items',
           false,
-          (o) =>
-              () => o!.items,
-          (o) =>
-              (v) => o!.items = v,
+          1,
+          _getFieldValue,
+          _setFieldValue,
           obj,
           false,
         );
       default:
         return null;
+    }
+  }
+
+  static Object? _getFieldValue(TestSpecialAccountBoxGF __o, int __i) =>
+      switch (__i) {
+        0 => __o.value,
+        1 => __o.items,
+        _ => null,
+      };
+
+  static void _setFieldValue(
+    TestSpecialAccountBoxGF __o,
+    int __i,
+    Object? __v,
+  ) {
+    switch (__i) {
+      case 0:
+        __o.value = __v as dynamic;
+      case 1:
+        __o.items = __v as dynamic;
     }
   }
 
@@ -300,11 +259,6 @@ class TestSpecialAccountBoxGF$reflection
   @override
   List<String> get methodsNames => _methodsNames;
 
-  @override
-  MethodReflection<TestSpecialAccountBoxGF, R>? method<R>(
-    String methodName, [
-    TestSpecialAccountBoxGF? obj,
-  ]) => null;
   static const List<String> _staticMethodsNames = const <String>[];
 
   @override

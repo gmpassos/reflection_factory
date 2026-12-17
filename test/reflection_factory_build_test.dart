@@ -709,16 +709,24 @@ void main() {
               contains('__TR<o.Check>(o.Check)'),
               isNot(contains('__TR<Check>(Check)')),
               // `Account` can't be named here: `dynamic` (`V` included).
-              contains('FieldReflection<SpecialBox, dynamic>('),
-              contains('FieldReflection<FnBox, int Function(String)?>('),
-              contains('FieldReflection<RecordBox, (int, {String s})?>('),
+              contains('FieldReflection<SpecialBox, dynamic>.indexed('),
+              contains(
+                'FieldReflection<FnBox, int Function(String)?>.indexed(',
+              ),
+              contains(
+                'FieldReflection<RecordBox, (int, {String s})?>.indexed(',
+              ),
+              // The setters' casts, to the same types:
+              contains('__o.value = __v as int Function(String)?;'),
+              contains('__o.value = __v as (int, {String s})?;'),
               isNot(contains('Account?')),
               isNot(contains('__TR<Account>')),
               isNot(contains('Account\$reflection()')),
               // `late T last` as `String?`: `nullable` is `true`.
               matches(
                 RegExp(
-                  r"FieldReflection<NullableLate, String\?>\(\s*this,\s*Late,"
+                  r"FieldReflection<NullableLate, String\?>\.indexed\(\s*"
+                  r"this,\s*Late,"
                   r"\s*__TR.tString,\s*'last',\s*true,",
                 ),
               ),
@@ -2452,7 +2460,7 @@ void main() {
         outputs: {
           '$_pkgName|lib/foo.reflection.g.dart': decodedMatches(
             allOf(
-              contains('Vec\$reflection extends ClassReflection<Vec>'),
+              contains('Vec\$reflection extends __ClassReflectionBase<Vec>'),
               // Operators are not reflected as methods:
               isNot(contains("'>>>'")),
               isNot(contains("'>>'")),
@@ -2484,6 +2492,7 @@ void main() {
           class __TR0 {}
           class __TI {}
           class __TI0 {}
+          class __ClassReflectionBase {}
 
           @EnableReflection()
           class Simple {
@@ -2506,7 +2515,10 @@ void main() {
         outputs: {
           '$_pkgName|lib/foo.reflection.g.dart': decodedMatches(
             allOf(
-              contains('Simple\$reflection extends ClassReflection<Simple>'),
+              // The class reflections' base class, past its taken name:
+              contains(
+                'Simple\$reflection extends __ClassReflectionBase0<Simple>',
+              ),
               // The alias skipped past both taken names:
               contains('__TR1'),
               contains('__TI1'),

@@ -889,6 +889,22 @@ class ReflectionBuilder implements Builder {
 
     str.write('}\n\n');
 
+    // The class reflections extend this class, which applies the mixin once
+    // per library: `extends ClassReflection<X> with Mixin` in each of them
+    // compiled to one more (mixin application) class per reflection, a
+    // significant part of each class's compiled size (see
+    // `benchmark/code_size.dart`). Enum reflections still use the mixin.
+    var typeAliasTable = codeTable.typeAliasTable;
+    str.write(
+      'abstract class ${typeAliasTable.classReflectionBaseName}<O> '
+      'extends ClassReflection<O> with ${typeAliasTable.reflectionMixinName} {\n',
+    );
+    str.write(
+      '  ${typeAliasTable.classReflectionBaseName}'
+      '(super.classType, super.className, [super.object]);\n',
+    );
+    str.write('}\n\n');
+
     codeTable.codeReflectionMixin = str.toString();
   }
 
@@ -1032,6 +1048,10 @@ class _TypeAliasTable {
   late final String tiName;
   late final String prName;
   late final String reflectionMixinName;
+
+  /// The per-library base class of the generated class reflections
+  /// (`__ClassReflectionBase`), see [ReflectionBuilder._buildReflectionMixin].
+  late final String classReflectionBaseName;
   late final String fReturnValue;
   late final String fReturnFuture;
   late final String fReturnFutureOr;
@@ -1202,6 +1222,10 @@ class _TypeAliasTable {
     prName = _buildAliasName('__PR', privateNames);
 
     reflectionMixinName = _buildAliasName('__ReflectionMixin', privateNames);
+    classReflectionBaseName = _buildAliasName(
+      '__ClassReflectionBase',
+      privateNames,
+    );
     fReturnValue = _buildAliasName('__retVal\$', privateNames);
     fReturnFuture = _buildAliasName('__retFut\$', privateNames);
     fReturnFutureOr = _buildAliasName('__retFutOr\$', privateNames);
@@ -1724,6 +1748,14 @@ class _EnumTree<T> extends RecursiveElementVisitor2<T> {
 }
 
 class _ClassTree<T> extends RecursiveElementVisitor2<T> {
+  /// The generated static `switch` that reads a field of the class by its
+  /// index (a `FieldsValueGetter`), see [_buildFields].
+  static const _fieldsValueGetterName = r'_getFieldValue';
+
+  /// The generated static `switch` that sets a field of the class by its
+  /// index (a `FieldsValueSetter`), see [_buildFields].
+  static const _fieldsValueSetterName = r'_setFieldValue';
+
   final _TypeAliasTable typeAliasTable;
 
   final ClassElement _classElement;
@@ -2007,7 +2039,7 @@ class _ClassTree<T> extends RecursiveElementVisitor2<T> {
     var reflectionClass = this.reflectionClass;
 
     str.write(
-      'class $reflectionClass extends ClassReflection<$className> with ${typeAliasTable.reflectionMixinName} {\n\n',
+      'class $reflectionClass extends ${typeAliasTable.classReflectionBaseName}<$className> {\n\n',
     );
 
     if (optimizeReflectionInstances) {
@@ -2132,28 +2164,11 @@ class _ClassTree<T> extends RecursiveElementVisitor2<T> {
       '  List<String> get constructorsNames => _constructorsNames;\n\n',
     );
 
-    str.write(
-      '  static final Map<String,ConstructorReflection<$className>> _constructors = {};\n\n',
-    );
-
+    // `ClassReflection.constructor` caches what this builds (since 2.15.0;
+    // before, each class generated its own cache and lookup).
     str.write('  @override\n');
     str.write(
-      '  ConstructorReflection<$className>? constructor(String constructorName) {\n',
-    );
-
-    //str.write('    return _constructorImpl(constructorName);\n');
-
-    str.write('    var c = _constructors[constructorName];\n');
-    str.write('    if (c != null) return c;\n');
-    str.write('    c = _constructorImpl(constructorName);\n');
-    str.write('    if (c == null) return null;\n');
-    str.write('    _constructors[constructorName] = c;\n');
-    str.write('    return c ;\n');
-
-    str.write('  }\n\n');
-
-    str.write(
-      '  ConstructorReflection<$className>? _constructorImpl(String constructorName) {\n',
+      '  ConstructorReflection<$className>? constructorImpl(String constructorName) {\n',
     );
 
     _buildSwitches(str, 'constructorName', entries.keys, (name) {
@@ -2267,11 +2282,7 @@ class _ClassTree<T> extends RecursiveElementVisitor2<T> {
 
     // No fields in class:
     if (entries.isEmpty) {
-      str.write('  @override\n');
-      str.write(
-        '  FieldReflection<$className,T>? field<T>(String fieldName, [$className? obj]) => null;\n\n',
-      );
-
+      // `ClassReflection.fieldImpl` already returns `null`.
       str.write('  @override\n');
       str.write(
         '  Map<String,dynamic> getFieldsValues($className? obj, {bool withHashCode = false}) => {\n'
@@ -2282,65 +2293,21 @@ class _ClassTree<T> extends RecursiveElementVisitor2<T> {
       return;
     }
 
-    str.write(
-      '  static final Map<String,FieldReflection<$className,dynamic>> _fieldsNoObject = {};\n\n',
-    );
+    // Each field is read and written by its index, through one getter and
+    // one setter `switch` for the whole class (`FieldReflection.indexed`,
+    // since 2.15.0), instead of four closures per field. Built below, after
+    // `fieldImpl`, from these per-field codes:
+    var fieldIndexes = {for (var (i, name) in entries.keys.indexed) name: i};
+    var getterCases = StringBuffer();
+    var setterCases = StringBuffer();
+    var casesWritten = <String>{};
 
-    str.write(
-      '  final Map<String,FieldReflection<$className,dynamic>> _fieldsObject = {};\n\n',
-    );
-
+    // `ClassReflection.field` caches what this builds, per class and per
+    // object (since 2.15.0; before, each class generated its own caches and
+    // lookups).
     str.write('  @override\n');
     str.write(
-      '  FieldReflection<$className,T>? field<T>(String fieldName, [$className? obj]) {\n',
-    );
-
-    //str.write('    return _fieldImpl<T>(fieldName, obj);\n');
-
-    str.write('    if (obj == null) {\n');
-    str.write('      if (object != null) {\n');
-    str.write('        return _fieldObjectImpl<T>(fieldName);\n');
-    str.write('      } else {\n');
-    str.write('        return _fieldNoObjectImpl<T>(fieldName);\n');
-    str.write('      }\n');
-    str.write('    } else if (identical(obj, object)) {\n');
-    str.write('        return _fieldObjectImpl<T>(fieldName);\n');
-    str.write('    }\n');
-    str.write(
-      '    return _fieldNoObjectImpl<T>(fieldName)?.withObject(obj);\n',
-    );
-
-    str.write('  }\n\n');
-
-    str.write(
-      '  FieldReflection<$className,T>? _fieldNoObjectImpl<T>(String fieldName) {\n',
-    );
-    str.write('      final f = _fieldsNoObject[fieldName];\n');
-    str.write(
-      '      if (f != null) {return f as FieldReflection<$className, T>;}\n',
-    );
-    str.write('      final f2 = _fieldImpl(fieldName, null);\n');
-    str.write('      if (f2 == null) return null;\n');
-    str.write('      _fieldsNoObject[fieldName] = f2;\n');
-    str.write('      return f2 as FieldReflection<$className, T>;\n');
-    str.write('  }\n\n');
-
-    str.write(
-      '  FieldReflection<$className,T>? _fieldObjectImpl<T>(String fieldName) {\n',
-    );
-    str.write('      final f = _fieldsObject[fieldName];\n');
-    str.write(
-      '      if (f != null) {return f as FieldReflection<$className, T>;}\n',
-    );
-    str.write('      var f2 = _fieldNoObjectImpl<T>(fieldName);\n');
-    str.write('      if (f2 == null) return null;\n');
-    str.write('      f2 = f2.withObject(object!);\n');
-    str.write('      _fieldsObject[fieldName] = f2;\n');
-    str.write('      return f2 ;\n');
-    str.write('  }\n\n');
-
-    str.write(
-      '  FieldReflection<$className,dynamic>? _fieldImpl(String fieldName, $className? obj) {\n',
+      '  FieldReflection<$className,dynamic>? fieldImpl(String fieldName, $className? obj) {\n',
     );
     str.write('    obj ??= object;\n\n');
 
@@ -2380,20 +2347,52 @@ class _ClassTree<T> extends RecursiveElementVisitor2<T> {
           ? 'true'
           : 'false';
       var isFinal = field.isFinal ? 'true' : 'false';
-      var getter = '(o) => () => o!.$name';
-      var setter = !field.allowSetter ? 'null' : '(o) => (v) => o!.$name = v';
+
+      var index = fieldIndexes[name]!;
+      // `_buildSwitches` can call this twice for a name (names differing
+      // only in case): one case each.
+      if (casesWritten.add(name)) {
+        getterCases.write('      $index => __o.$name,\n');
+        if (field.allowSetter) {
+          // `fullType` is the setter's type (see `typeNameAsNullableCode`).
+          setterCases.write(
+            '      case $index: __o.$name = __v as $fullType;\n',
+          );
+        }
+      }
+      var setter = field.allowSetter ? _fieldsValueSetterName : 'null';
 
       var annotations = field.annotationsAsListCode;
 
-      return "FieldReflection<$className,$fullType>(this, $declaringType, "
+      return "FieldReflection<$className,$fullType>.indexed(this, $declaringType, "
           "$typeCode, '$name', $nullable, "
-          "$getter , $setter , "
+          "$index, $_fieldsValueGetterName, $setter, "
           "obj, $isFinal, "
           "${annotations != 'null' ? '$annotations, ' : ''} "
           ")";
     });
 
     str.write('  }\n\n');
+
+    // The parameters are `__`-prefixed: a plain `o` would shadow an import
+    // prefix `o` used by a type in the setter's casts (`__v as o.Base`).
+    str.write(
+      '  static Object? $_fieldsValueGetterName($className __o, int __i) =>\n'
+      '    switch (__i) {\n'
+      '$getterCases'
+      '      _ => null,\n'
+      '    };\n\n',
+    );
+
+    if (setterCases.isNotEmpty) {
+      str.write(
+        '  static void $_fieldsValueSetterName($className __o, int __i, Object? __v) {\n'
+        '    switch (__i) {\n'
+        '$setterCases'
+        '    }\n'
+        '  }\n\n',
+      );
+    }
 
     str.write('  @override\n');
     str.write(
@@ -2574,73 +2573,15 @@ class _ClassTree<T> extends RecursiveElementVisitor2<T> {
     str.write('  @override\n');
     str.write('  List<String> get methodsNames => _methodsNames;\n\n');
 
-    if (entries.isEmpty) {
-      str.write('  @override\n');
-      str.write(
-        '  MethodReflection<$className,R>? method<R>(String methodName, [$className? obj]) => null;\n',
-      );
-      return;
-    }
+    // No methods: `ClassReflection.methodImpl` already returns `null`.
+    if (entries.isEmpty) return;
 
-    str.write(
-      '  static final Map<String,MethodReflection<$className,dynamic>> _methodsNoObject = {};\n\n',
-    );
-
-    str.write(
-      '  final Map<String,MethodReflection<$className,dynamic>> _methodsObject = {};\n\n',
-    );
-
+    // `ClassReflection.method` caches what this builds, per class and per
+    // object (since 2.15.0; before, each class generated its own caches and
+    // lookups).
     str.write('  @override\n');
     str.write(
-      '  MethodReflection<$className,R>? method<R>(String methodName, [$className? obj]) {\n',
-    );
-
-    //str.write('    return _methodImpl<R>(methodName, obj);\n');
-
-    str.write('    if (obj == null) {\n');
-    str.write('      if (object != null) {\n');
-    str.write('        return _methodObjectImpl<R>(methodName);\n');
-    str.write('      } else {\n');
-    str.write('        return _methodNoObjectImpl<R>(methodName);\n');
-    str.write('      }\n');
-    str.write('    } else if (identical(obj, object)) {\n');
-    str.write('      return _methodObjectImpl<R>(methodName);\n');
-    str.write('    }\n');
-    str.write(
-      '    return _methodNoObjectImpl<R>(methodName)?.withObject(obj);\n',
-    );
-
-    str.write('  }\n\n');
-
-    str.write(
-      '  MethodReflection<$className,R>? _methodNoObjectImpl<R>(String methodName) {\n',
-    );
-    str.write('    final m = _methodsNoObject[methodName];\n');
-    str.write(
-      '    if (m != null) {return m as MethodReflection<$className, R>;}\n',
-    );
-    str.write('    final m2 = _methodImpl(methodName, null);\n');
-    str.write('    if (m2 == null) return null;\n');
-    str.write('    _methodsNoObject[methodName] = m2;\n');
-    str.write('    return m2 as MethodReflection<$className, R>;\n');
-    str.write('  }\n\n');
-
-    str.write(
-      '  MethodReflection<$className,R>? _methodObjectImpl<R>(String methodName) {\n',
-    );
-    str.write('    final m = _methodsObject[methodName];\n');
-    str.write(
-      '    if (m != null) {return m as MethodReflection<$className, R>;}\n',
-    );
-    str.write('    var m2 = _methodNoObjectImpl<R>(methodName);\n');
-    str.write('    if (m2 == null) return null;\n');
-    str.write('    m2 = m2.withObject(object!);\n');
-    str.write('    _methodsObject[methodName] = m2;\n');
-    str.write('    return m2;\n');
-    str.write('  }\n\n');
-
-    str.write(
-      '  MethodReflection<$className,dynamic>? _methodImpl(String methodName, $className? obj) {\n',
+      '  MethodReflection<$className,dynamic>? methodImpl(String methodName, $className? obj) {\n',
     );
     str.write('    obj ??= object;\n\n');
 

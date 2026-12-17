@@ -9,11 +9,92 @@ import 'package:mime/mime.dart';
 import 'reflection_factory_base.dart';
 import 'reflection_factory_type.dart';
 
-final MimeTypeResolver jsonMimeTypeResolver = _createMimeTypeResolver();
+/// The [MimeTypeResolver] of the JSON encoding of a [Uint8List]: its MIME
+/// type, by the field's name as an extension (`png`, `photoJpeg`) or its
+/// first bytes, written as `data:<mime-type>;base64,...` (else `hex:...`).
+///
+/// Since `2.15.0` the default is [createJsonMimeTypeResolver]: a small table
+/// of common types. `package:mime`'s full table is ~40 KB of compiled
+/// JS (~60 KB Wasm, ~115 KB native) in every app; an app that needs it can
+/// set [createFullJsonMimeTypeResolver]:
+///
+/// ```dart
+/// jsonMimeTypeResolver = createFullJsonMimeTypeResolver();
+/// ```
+MimeTypeResolver jsonMimeTypeResolver = createJsonMimeTypeResolver();
 
-MimeTypeResolver _createMimeTypeResolver() {
+/// The default [jsonMimeTypeResolver]: the common types of
+/// [_commonMimeTypes] (images, documents, text, archives, audio and video),
+/// by extension and by first bytes, and the certificate and signature types
+/// of [_addReflectionFactoryMimeTypes].
+MimeTypeResolver createJsonMimeTypeResolver() {
+  var mimeTypeResolver = MimeTypeResolver.empty();
+  mimeTypeResolver.addMap(_commonMimeTypes);
+
+  // WebP: `RIFF`, 4 bytes of size (masked), `WEBP`.
+  mimeTypeResolver.addMagicNumber(
+    [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50],
+    'image/webp',
+    mask: [0xFF, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF],
+  );
+
+  _addReflectionFactoryMimeTypes(mimeTypeResolver);
+  return mimeTypeResolver;
+}
+
+/// A [jsonMimeTypeResolver] with `package:mime`'s full table (the default
+/// before `2.15.0`), and the types of [_addReflectionFactoryMimeTypes].
+/// Calling it is what adds the table to the compiled app.
+MimeTypeResolver createFullJsonMimeTypeResolver() {
   var mimeTypeResolver = MimeTypeResolver();
+  _addReflectionFactoryMimeTypes(mimeTypeResolver);
+  return mimeTypeResolver;
+}
 
+/// The common types of [createJsonMimeTypeResolver]: extensions, and the
+/// first bytes (magic numbers) of the binary formats. The same types that
+/// `package:mime` gives them, so their JSON is the same as before `2.15.0`.
+const _commonMimeTypes = <String, Object>{
+  'image/png': [
+    'png',
+    [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A],
+  ],
+  'image/jpeg': [
+    'jpg',
+    'jpeg',
+    [0xFF, 0xD8],
+  ],
+  'image/gif': [
+    'gif',
+    [0x47, 0x49, 0x46, 0x38, 0x37, 0x61],
+    [0x47, 0x49, 0x46, 0x38, 0x39, 0x61],
+  ],
+  'image/webp': 'webp',
+  'image/svg+xml': 'svg',
+  'image/bmp': 'bmp',
+  'image/x-icon': 'ico',
+  'application/pdf': [
+    'pdf',
+    [0x25, 0x50, 0x44, 0x46],
+  ],
+  'text/plain': 'txt',
+  'text/html': ['htm', 'html'],
+  'text/css': 'css',
+  'text/javascript': 'js',
+  'application/json': 'json',
+  'application/xml': 'xml',
+  'text/csv': 'csv',
+  'application/zip': 'zip',
+  'audio/mpeg': 'mp3',
+  'video/mp4': 'mp4',
+  'audio/x-wav': 'wav',
+  'audio/ogg': 'ogg',
+  'video/webm': 'webm',
+};
+
+/// The certificate and signature types that this package adds to any
+/// [jsonMimeTypeResolver].
+void _addReflectionFactoryMimeTypes(MimeTypeResolver mimeTypeResolver) {
   mimeTypeResolver.addMap({
     'application/pkcs8': ['p8', 'key'],
     'application/pkcs10': ['p10', 'csr'],
@@ -30,8 +111,6 @@ MimeTypeResolver _createMimeTypeResolver() {
     'application/signature-ec': [0, 0, 0, 77],
     'application/signature': 'signature',
   });
-
-  return mimeTypeResolver;
 }
 
 extension MimeTypeResolverExtension on MimeTypeResolver {

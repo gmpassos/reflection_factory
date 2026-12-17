@@ -536,6 +536,79 @@ void main() {
       expect(r.lookupDynamic('zz', defaultMimeType: 'x/y'), equals('x/y'));
     });
 
+    // The default `jsonMimeTypeResolver` (since 2.15.0): a small table of
+    // common types instead of `package:mime`'s full one (compiled size).
+    test('createJsonMimeTypeResolver: common types', () {
+      var r = createJsonMimeTypeResolver();
+      var full = createFullJsonMimeTypeResolver();
+
+      // The same types as the full table, by extension:
+      for (var ext in [
+        'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'ico', 'pdf', //
+        'txt', 'htm', 'html', 'css', 'js', 'json', 'xml', 'csv', 'zip', //
+        'mp3', 'mp4', 'wav', 'ogg', 'webm',
+      ]) {
+        expect(
+          r.lookupDynamic(ext),
+          equals(full.lookupDynamic(ext)), //
+          reason: ext,
+        );
+      }
+
+      // By first bytes, with a name that isn't an extension:
+      expect(
+        r.lookupDynamic(
+          'data',
+          headerBytes: [
+            0x89, 0x50, 0x4E, 0x47, 0x0D, //
+            0x0A, 0x1A, 0x0A,
+          ],
+        ),
+        equals('image/png'),
+      );
+      expect(
+        r.lookupDynamic('data', headerBytes: [0xFF, 0xD8, 0xFF]),
+        equals('image/jpeg'),
+      );
+      expect(
+        r.lookupDynamic('data', headerBytes: '%PDF-1.7'.codeUnits),
+        equals('application/pdf'),
+      );
+      expect(
+        r.lookupDynamic(
+          'data',
+          headerBytes: [...'RIFF'.codeUnits, 1, 2, 3, 4, ...'WEBP'.codeUnits],
+        ),
+        equals('image/webp'),
+      );
+
+      // This package's own types, in both:
+      expect(r.lookupDynamic('pem'), equals('application/x-pem-file'));
+      expect(full.lookupDynamic('pem'), equals('application/x-pem-file'));
+
+      // An uncommon type is only in the full table:
+      expect(r.lookupDynamic('epub'), equals('application/octet-stream'));
+      expect(full.lookupDynamic('epub'), equals('application/epub+zip'));
+    });
+
+    test('jsonMimeTypeResolver: the opt-in full table', () {
+      var bytes = Uint8List.fromList([1, 2, 3]);
+      String encode() => JsonEncoder().toJson({'epub': bytes}).toString();
+
+      var previous = jsonMimeTypeResolver;
+      try {
+        expect(encode(), equals('{epub: hex:010203}'));
+
+        jsonMimeTypeResolver = createFullJsonMimeTypeResolver();
+        expect(
+          encode(),
+          equals('{epub: data:application/epub+zip;base64,AQID}'),
+        );
+      } finally {
+        jsonMimeTypeResolver = previous;
+      }
+    });
+
     test('addMap / addDynamic / addExtensionAndMagicNumber', () {
       var r = MimeTypeResolver();
 
