@@ -10,6 +10,23 @@ changes on top of that commit.
 
 ## Entries
 
+### 2026-12-17 — 5f5c9d1
+
+- **Dart:** 3.14.0
+- **Classes:** 40
+
+| Target | Fixed (runtime) | Per class | Total, 40 classes |
+|---|--:|--:|--:|
+| native | 721.4 KB | 13.2 KB | 1234.4 KB |
+| JS | 215.0 KB | 4.5 KB | 389.9 KB |
+| Wasm | 171.9 KB | 3.3 KB | 298.7 KB |
+
+2.15.0 as released, against the 2.14.1 baseline: total −31.9% native,
+−28.3% JS, −35.7% Wasm; per class −48%, −41%, −47%. The default MIME table
+now detects all of `package:mime`'s formats by their first bytes (review of
+#65): +2.6 KB JS, +3.7 KB Wasm, none native (`const` data) since the entry
+below.
+
 ### 2026-12-17 — 614f839
 
 - **Dart:** 3.14.0
