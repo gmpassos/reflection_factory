@@ -582,6 +582,59 @@ void main() {
         equals('image/webp'),
       );
 
+      // By first bytes, every format of `package:mime`'s table gives the
+      // same type as with the full table (a name that isn't an extension):
+      List<int> riff(String id, String format) => [
+        ...id.codeUnits,
+        1,
+        2,
+        3,
+        4,
+        ...format.codeUnits,
+      ];
+      List<int> ftyp(String brand, [int size = 0x18]) => [
+        0,
+        0,
+        0,
+        size,
+        ...'ftyp'.codeUnits,
+        ...brand.codeUnits,
+      ];
+      var headers = <String, List<int>>{
+        'pdf': '%PDF-1.7'.codeUnits,
+        // `package:mime`'s PostScript magic number is `%Q`:
+        'postscript': '%Q'.codeUnits,
+        'aiff': riff('FORM', 'AIFF'),
+        'flac': 'fLaC'.codeUnits,
+        'wav': riff('RIFF', 'WAVE'),
+        'gif87': 'GIF87a'.codeUnits,
+        'gif89': 'GIF89a'.codeUnits,
+        'tiff-le': [0x49, 0x49, 0x2A, 0x00],
+        'tiff-be': [0x4D, 0x4D, 0x00, 0x2A],
+        'aac': [0xFF, 0xF1, 0x50],
+        'weba': [0x1A, 0x45, 0xDF, 0xA3],
+        'mp3-id3': 'ID3'.codeUnits,
+        'mp3-frame': [0xFF, 0xFB, 0x90],
+        'ogg': 'Opus'.codeUnits,
+        '3gpp': [0, 0, 0, 0x18, ...'ftyp3gp5'.codeUnits],
+        'mp4-isom': ftyp('isom'),
+        'mp4-mp42': ftyp('mp42'),
+        'gltf': 'FTlg'.codeUnits,
+        'woff2': 'wOF2'.codeUnits,
+        'heic': ftyp('heic'),
+        'heif': ftyp('mif1'),
+        'signature-ec': [0, 0, 0, 77],
+      };
+      for (var MapEntry(key: name, value: bytes) in headers.entries) {
+        var type = full.lookupDynamic('data', headerBytes: bytes);
+        expect(type, isNot('application/octet-stream'), reason: name);
+        expect(
+          r.lookupDynamic('data', headerBytes: bytes),
+          equals(type),
+          reason: name,
+        );
+      }
+
       // This package's own types, in both:
       expect(r.lookupDynamic('pem'), equals('application/x-pem-file'));
       expect(full.lookupDynamic('pem'), equals('application/x-pem-file'));

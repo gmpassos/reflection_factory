@@ -23,24 +23,95 @@ import 'reflection_factory_type.dart';
 /// ```
 MimeTypeResolver jsonMimeTypeResolver = createJsonMimeTypeResolver();
 
-/// The default [jsonMimeTypeResolver]: the common types of
-/// [_commonMimeTypes] (images, documents, text, archives, audio and video),
-/// by extension and by first bytes, and the certificate and signature types
-/// of [_addReflectionFactoryMimeTypes].
+/// The default [jsonMimeTypeResolver]:
+/// - by first bytes: the same formats as `package:mime`
+///   ([_defaultMagicNumbers]), in the same order, after this package's own
+///   ([_addReflectionFactoryMimeTypes]), as `package:mime` checks custom
+///   magic numbers before its defaults;
+/// - by extension: the common types of [_commonMimeTypes] (images,
+///   documents, text, archives, audio and video), and this package's
+///   certificate types.
 MimeTypeResolver createJsonMimeTypeResolver() {
   var mimeTypeResolver = MimeTypeResolver.empty();
-  mimeTypeResolver.addMap(_commonMimeTypes);
-
-  // WebP: `RIFF`, 4 bytes of size (masked), `WEBP`.
-  mimeTypeResolver.addMagicNumber(
-    [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50],
-    'image/webp',
-    mask: [0xFF, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF],
-  );
-
   _addReflectionFactoryMimeTypes(mimeTypeResolver);
+
+  for (var (mimeType, bytes, mask) in _defaultMagicNumbers) {
+    mimeTypeResolver.addMagicNumber(bytes, mimeType, mask: mask);
+  }
+
+  mimeTypeResolver.addMap(_commonMimeTypes);
   return mimeTypeResolver;
 }
+
+/// `package:mime`'s default magic numbers (its `initialMagicNumbers`, which
+/// it doesn't export), in its order: `(mimeType, bytes, mask)`. Matching by
+/// first bytes is the same as with its full table (a short list, unlike its
+/// extension map).
+final List<(String, List<int>, List<int>?)> _defaultMagicNumbers = [
+  ('application/pdf', [0x25, 0x50, 0x44, 0x46], null),
+  ('application/postscript', [0x25, 0x51], null),
+  ('audio/x-aiff', _riff(0x46, 0x4F, 0x52, 0x4D, 'AIFF'), _riffMask),
+  ('audio/x-flac', [0x66, 0x4C, 0x61, 0x43], null),
+  ('audio/x-wav', _riff(0x52, 0x49, 0x46, 0x46, 'WAVE'), _riffMask),
+  ('image/gif', [0x47, 0x49, 0x46, 0x38, 0x37, 0x61], null),
+  ('image/gif', [0x47, 0x49, 0x46, 0x38, 0x39, 0x61], null),
+  ('image/jpeg', [0xFF, 0xD8], null),
+  ('image/png', [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A], null),
+  ('image/tiff', [0x49, 0x49, 0x2A, 0x00], null),
+  ('image/tiff', [0x4D, 0x4D, 0x00, 0x2A], null),
+  ('audio/aac', [0xFF, 0xF1], null),
+  ('audio/aac', [0xFF, 0xF9], null),
+  ('audio/weba', [0x1A, 0x45, 0xDF, 0xA3], null),
+  ('audio/mpeg', [0x49, 0x44, 0x33], null),
+  ('audio/mpeg', [0xFF, 0xFB], null),
+  ('audio/ogg', [0x4F, 0x70, 0x75], null),
+  // `video/3gpp` masks only the 4th size byte (as `package:mime` does).
+  (
+    'video/3gpp',
+    _ftyp('3gp5'),
+    [0xFF, 0xFF, 0xFF, 0x00, ...List.filled(8, 0xFF)],
+  ),
+  ('video/mp4', _ftyp('avc1'), _ftypMask),
+  ('video/mp4', _ftyp('iso2'), _ftypMask),
+  ('video/mp4', _ftyp('isom'), _ftypMask),
+  ('video/mp4', _ftyp('mp41'), _ftypMask),
+  ('video/mp4', _ftyp('mp42'), _ftypMask),
+  ('model/gltf-binary', [0x46, 0x54, 0x6C, 0x67], null),
+  ('image/webp', _riff(0x52, 0x49, 0x46, 0x46, 'WEBP'), _riffMask),
+  ('font/woff2', [0x77, 0x4f, 0x46, 0x32], null),
+  ('image/heic', _ftyp('heic'), _ftypMask),
+  ('image/heic', _ftyp('heix'), _ftypMask),
+  ('image/heif', _ftyp('mif1'), _ftypMask),
+];
+
+/// An IFF/RIFF header: 4 bytes ([b0]..[b3], e.g. `RIFF`), 4 bytes of size
+/// (masked by [_riffMask]), then the [format] (e.g. `WAVE`).
+List<int> _riff(int b0, int b1, int b2, int b3, String format) => [
+  b0,
+  b1,
+  b2,
+  b3,
+  0,
+  0,
+  0,
+  0,
+  ...format.codeUnits,
+];
+
+const _riffMask = [0xFF, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF];
+
+/// An ISO base media file header: 4 bytes of box length (masked by
+/// [_ftypMask]), `ftyp`, then the [brand] (e.g. `isom`).
+List<int> _ftyp(String brand) => [
+  0,
+  0,
+  0,
+  0,
+  ...'ftyp'.codeUnits,
+  ...brand.codeUnits,
+];
+
+const _ftypMask = [0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF];
 
 /// A [jsonMimeTypeResolver] with `package:mime`'s full table (the default
 /// before `2.15.0`), and the types of [_addReflectionFactoryMimeTypes].
@@ -51,32 +122,18 @@ MimeTypeResolver createFullJsonMimeTypeResolver() {
   return mimeTypeResolver;
 }
 
-/// The common types of [createJsonMimeTypeResolver]: extensions, and the
-/// first bytes (magic numbers) of the binary formats. The same types that
-/// `package:mime` gives them, so their JSON is the same as before `2.15.0`.
+/// The common extensions of [createJsonMimeTypeResolver], with the same
+/// types that `package:mime` gives them, so their JSON is the same as before
+/// `2.15.0`.
 const _commonMimeTypes = <String, Object>{
-  'image/png': [
-    'png',
-    [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A],
-  ],
-  'image/jpeg': [
-    'jpg',
-    'jpeg',
-    [0xFF, 0xD8],
-  ],
-  'image/gif': [
-    'gif',
-    [0x47, 0x49, 0x46, 0x38, 0x37, 0x61],
-    [0x47, 0x49, 0x46, 0x38, 0x39, 0x61],
-  ],
+  'image/png': 'png',
+  'image/jpeg': ['jpg', 'jpeg'],
+  'image/gif': 'gif',
   'image/webp': 'webp',
   'image/svg+xml': 'svg',
   'image/bmp': 'bmp',
   'image/x-icon': 'ico',
-  'application/pdf': [
-    'pdf',
-    [0x25, 0x50, 0x44, 0x46],
-  ],
+  'application/pdf': 'pdf',
   'text/plain': 'txt',
   'text/html': ['htm', 'html'],
   'text/css': 'css',

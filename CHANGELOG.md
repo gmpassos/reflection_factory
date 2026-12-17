@@ -33,14 +33,16 @@ a frozen copy of 2.14.1's output).
     (AOT) in [`benchmark/create_instance_from_map.dart`](benchmark/HISTORY.md).
 - **Behaviour change:** `jsonMimeTypeResolver` (the MIME type of a
   `Uint8List` encoded as `data:<type>;base64,...`) defaults to a small table
-  of common types (`createJsonMimeTypeResolver`): images, PDF, text, HTML,
-  CSS, JS, JSON, XML, CSV, ZIP, MP3/MP4, WAV, OGG, WebM, and this package's
-  certificate types.
+  of common extensions (`createJsonMimeTypeResolver`): images, PDF, text,
+  HTML, CSS, JS, JSON, XML, CSV, ZIP, MP3/MP4, WAV, OGG, WebM, and this
+  package's certificate types. Detection by the first bytes (magic numbers)
+  is unchanged: all of `package:mime`'s formats, a short list.
   - `package:mime`'s full table was in every compiled app: ~42 KB of JS,
     ~58 KB of Wasm, ~115 KB native.
-  - A field named after another extension (e.g. `epub`) is now encoded as
-    `hex:...` instead of `data:<its type>;base64,...`. The common types are
-    the same as before. To restore the full table:
+  - A field named after another extension (e.g. `epub`), whose bytes no
+    magic number matches, is now encoded as `hex:...` instead of
+    `data:<its type>;base64,...`. The common extensions give the same types
+    as before. To restore the full table:
     `jsonMimeTypeResolver = createFullJsonMimeTypeResolver();`
   - `jsonMimeTypeResolver` is now settable (it was `final`).
 - New `benchmark/code_size.dart`: the compiled size reflection adds, for
