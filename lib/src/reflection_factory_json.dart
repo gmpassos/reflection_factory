@@ -47,12 +47,28 @@ MimeTypeResolver createJsonMimeTypeResolver() {
 /// it doesn't export), in its order: `(mimeType, bytes, mask)`. Matching by
 /// first bytes is the same as with its full table (a short list, unlike its
 /// extension map).
-final List<(String, List<int>, List<int>?)> _defaultMagicNumbers = [
+///
+/// `const` literals (data in the compiled app): building these lists at
+/// runtime (spreads, helpers) measured ~30 KB more of native code.
+///
+/// - RIFF/IFF headers: 4 bytes (`RIFF`, `FORM`), 4 of size (masked), the
+///   format (`WAVE`, `AIFF`, `WEBP`).
+/// - ISO media headers: 4 bytes of box length (masked), `ftyp`, the brand
+///   (`isom`, `heic`, ...).
+const List<(String, List<int>, List<int>?)> _defaultMagicNumbers = [
   ('application/pdf', [0x25, 0x50, 0x44, 0x46], null),
   ('application/postscript', [0x25, 0x51], null),
-  ('audio/x-aiff', _riff(0x46, 0x4F, 0x52, 0x4D, 'AIFF'), _riffMask),
+  (
+    'audio/x-aiff',
+    [0x46, 0x4F, 0x52, 0x4D, 0, 0, 0, 0, 0x41, 0x49, 0x46, 0x46],
+    _riffMask,
+  ),
   ('audio/x-flac', [0x66, 0x4C, 0x61, 0x43], null),
-  ('audio/x-wav', _riff(0x52, 0x49, 0x46, 0x46, 'WAVE'), _riffMask),
+  (
+    'audio/x-wav',
+    [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x41, 0x56, 0x45],
+    _riffMask,
+  ),
   ('image/gif', [0x47, 0x49, 0x46, 0x38, 0x37, 0x61], null),
   ('image/gif', [0x47, 0x49, 0x46, 0x38, 0x39, 0x61], null),
   ('image/jpeg', [0xFF, 0xD8], null),
@@ -68,49 +84,64 @@ final List<(String, List<int>, List<int>?)> _defaultMagicNumbers = [
   // `video/3gpp` masks only the 4th size byte (as `package:mime` does).
   (
     'video/3gpp',
-    _ftyp('3gp5'),
-    [0xFF, 0xFF, 0xFF, 0x00, ...List.filled(8, 0xFF)],
+    [0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x33, 0x67, 0x70, 0x35],
+    [0xFF, 0xFF, 0xFF, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF],
   ),
-  ('video/mp4', _ftyp('avc1'), _ftypMask),
-  ('video/mp4', _ftyp('iso2'), _ftypMask),
-  ('video/mp4', _ftyp('isom'), _ftypMask),
-  ('video/mp4', _ftyp('mp41'), _ftypMask),
-  ('video/mp4', _ftyp('mp42'), _ftypMask),
+  (
+    'video/mp4',
+    [0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x61, 0x76, 0x63, 0x31],
+    _ftypMask,
+  ),
+  (
+    'video/mp4',
+    [0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6F, 0x32],
+    _ftypMask,
+  ),
+  (
+    'video/mp4',
+    [0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6F, 0x6D],
+    _ftypMask,
+  ),
+  (
+    'video/mp4',
+    [0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x6D, 0x70, 0x34, 0x31],
+    _ftypMask,
+  ),
+  (
+    'video/mp4',
+    [0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x6D, 0x70, 0x34, 0x32],
+    _ftypMask,
+  ),
   ('model/gltf-binary', [0x46, 0x54, 0x6C, 0x67], null),
-  ('image/webp', _riff(0x52, 0x49, 0x46, 0x46, 'WEBP'), _riffMask),
+  (
+    'image/webp',
+    [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50],
+    _riffMask,
+  ),
   ('font/woff2', [0x77, 0x4f, 0x46, 0x32], null),
-  ('image/heic', _ftyp('heic'), _ftypMask),
-  ('image/heic', _ftyp('heix'), _ftypMask),
-  ('image/heif', _ftyp('mif1'), _ftypMask),
+  (
+    'image/heic',
+    [0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x63],
+    _ftypMask,
+  ),
+  (
+    'image/heic',
+    [0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x78],
+    _ftypMask,
+  ),
+  (
+    'image/heif',
+    [0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x6D, 0x69, 0x66, 0x31],
+    _ftypMask,
+  ),
 ];
 
-/// An IFF/RIFF header: 4 bytes ([b0]..[b3], e.g. `RIFF`), 4 bytes of size
-/// (masked by [_riffMask]), then the [format] (e.g. `WAVE`).
-List<int> _riff(int b0, int b1, int b2, int b3, String format) => [
-  b0,
-  b1,
-  b2,
-  b3,
-  0,
-  0,
-  0,
-  0,
-  ...format.codeUnits,
-];
-
+/// The mask of a RIFF/IFF header in [_defaultMagicNumbers]: the 4 size
+/// bytes are ignored.
 const _riffMask = [0xFF, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF];
 
-/// An ISO base media file header: 4 bytes of box length (masked by
-/// [_ftypMask]), `ftyp`, then the [brand] (e.g. `isom`).
-List<int> _ftyp(String brand) => [
-  0,
-  0,
-  0,
-  0,
-  ...'ftyp'.codeUnits,
-  ...brand.codeUnits,
-];
-
+/// The mask of an ISO media header in [_defaultMagicNumbers]: the 4 box
+/// length bytes are ignored.
 const _ftypMask = [0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF];
 
 /// A [jsonMimeTypeResolver] with `package:mime`'s full table (the default
