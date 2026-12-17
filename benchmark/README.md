@@ -46,6 +46,34 @@ there too.
 dart run benchmark/create_instance_from_map.dart --repeat 5 --markdown
 ```
 
+## `code_size.dart`
+
+Measures the compiled size that reflection adds to an app, for native
+(`dart compile exe`), JS (`dart compile js -O2`) and Wasm
+(`dart compile wasm -O2`). It generates a temporary app with model classes
+(7–8 fields of the common JSON types, a getter, 2 methods, 2 constructors),
+with and without `@EnableReflection()`, runs `build_runner` with this
+package's builder, and compiles each build:
+
+| Column | What it is |
+|---|---|
+| Fixed (runtime) | 1 class with reflection minus 1 without: mostly the runtime library |
+| Per class | What each reflected class adds: the slope from 1 to N classes, minus the plain classes' own |
+| Total, N classes | N classes with reflection minus N without |
+
+```bash
+dart run benchmark/code_size.dart --classes 40
+```
+
+| Option | Default | |
+|---|---|---|
+| `--classes` | `40` | Model classes in the large build (at least 2) |
+| `--markdown` | off | Print a [CODE_SIZE_HISTORY.md](CODE_SIZE_HISTORY.md) entry |
+| `--keep` | off | Keep the temporary app, to inspect it |
+
+Sizes depend on the Dart SDK, not on the machine. Results from previous
+runs are in [CODE_SIZE_HISTORY.md](CODE_SIZE_HISTORY.md).
+
 ## `reflection_factory_benchmark.dart`
 
 The `package:benchmark` suite (`dart run benchmark`): lookups of

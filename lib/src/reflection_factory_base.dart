@@ -10,6 +10,7 @@ import 'package:collection/collection.dart'
         MapEquality,
         binarySearch,
         equalsIgnoreAsciiCase;
+import 'package:meta/meta.dart' show protected;
 import 'package:pub_semver/pub_semver.dart';
 
 import 'reflection_factory_annotation.dart';
@@ -20,7 +21,7 @@ import 'reflection_factory_utils.dart';
 /// Class with all registered reflections ([ClassReflection]).
 class ReflectionFactory {
   // ignore: constant_identifier_names
-  static const String VERSION = '2.14.1';
+  static const String VERSION = '2.15.0';
 
   static final ReflectionFactory _instance = ReflectionFactory._();
 
@@ -1043,8 +1044,33 @@ abstract class ClassReflection<O> extends Reflection<O>
         constructorsNames.map((e) => constructor(e)!),
       );
 
+  /// The [ConstructorReflection]s already built by [constructor], by
+  /// constructor name. Kept on the [getStaticInstance] (one per class): a
+  /// constructor reflection doesn't depend on [object].
+  ///
+  /// Created on first use, so only there: every `withObject` reflection
+  /// (kept per object) would otherwise carry an empty map.
+  Map<String, ConstructorReflection<O>>? _constructorsCache;
+
   /// Returns a [ConstructorReflection] for [constructorName].
-  ConstructorReflection<O>? constructor(String constructorName);
+  ///
+  /// Built once per class by [constructorImpl] (generated code) and cached.
+  /// Code generated before `2.15.0` overrides this method instead.
+  ConstructorReflection<O>? constructor(String constructorName) {
+    var cache = getStaticInstance()._constructorsCache ??= {};
+    var c = cache[constructorName];
+    if (c != null) return c;
+    c = constructorImpl(constructorName);
+    if (c == null) return null;
+    cache[constructorName] = c;
+    return c;
+  }
+
+  /// Builds the [ConstructorReflection] for [constructorName], or `null` if
+  /// the class has no such constructor. Implemented by the generated code
+  /// (since `2.15.0`): called by [constructor], which caches it.
+  @protected
+  ConstructorReflection<O>? constructorImpl(String constructorName) => null;
 
   /// Returns the best [ConstructorReflection] for [requiredParameters], [optionalParameters],
   /// [nullableParameters] and [presentParameters].
@@ -1351,8 +1377,65 @@ abstract class ClassReflection<O> extends Reflection<O>
         staticFieldsNames.map((e) => staticField(e)!),
       );
 
+  /// The [FieldReflection]s without an object already built by [field], by
+  /// field name. Used on the [getStaticInstance] (one per class).
+  ///
+  /// Created on first use, so only there: every `withObject` reflection
+  /// (kept per object) would otherwise carry an empty map.
+  Map<String, FieldReflection<O, dynamic>>? _fieldsNoObjectCache;
+
+  /// The [FieldReflection]s with this instance's [object], by field name:
+  /// [_fieldsNoObjectCache]'s ones `withObject(object)`. Created on first
+  /// use (a reflection whose fields aren't looked up has none).
+  Map<String, FieldReflection<O, dynamic>>? _fieldsObjectCache;
+
   /// Returns a [FieldReflection] for [fieldName], with the optional associated [obj].
-  FieldReflection<O, T>? field<T>(String fieldName, [O? obj]);
+  ///
+  /// Built once per class by [fieldImpl] (generated code) and cached; with
+  /// this instance's [object], cached per instance. Code generated before
+  /// `2.15.0` overrides this method instead.
+  FieldReflection<O, T>? field<T>(String fieldName, [O? obj]) {
+    if (obj == null) {
+      if (object != null) {
+        return _fieldObject<T>(fieldName);
+      } else {
+        return _fieldNoObject<T>(fieldName);
+      }
+    } else if (identical(obj, object)) {
+      return _fieldObject<T>(fieldName);
+    }
+    return _fieldNoObject<T>(fieldName)?.withObject(obj);
+  }
+
+  /// The [field] without an object: from [_fieldsNoObjectCache] of the
+  /// [getStaticInstance], built by [fieldImpl] once.
+  FieldReflection<O, T>? _fieldNoObject<T>(String fieldName) {
+    var cache = getStaticInstance()._fieldsNoObjectCache ??= {};
+    var f = cache[fieldName];
+    if (f != null) return f as FieldReflection<O, T>;
+    var f2 = fieldImpl(fieldName, null);
+    if (f2 == null) return null;
+    cache[fieldName] = f2;
+    return f2 as FieldReflection<O, T>;
+  }
+
+  /// The [field] with this instance's [object]: from [_fieldsObjectCache],
+  /// or [_fieldNoObject] `withObject(object)`.
+  FieldReflection<O, T>? _fieldObject<T>(String fieldName) {
+    var f = _fieldsObjectCache?[fieldName];
+    if (f != null) return f as FieldReflection<O, T>;
+    var f2 = _fieldNoObject<T>(fieldName);
+    if (f2 == null) return null;
+    f2 = f2.withObject(object as O);
+    (_fieldsObjectCache ??= {})[fieldName] = f2;
+    return f2;
+  }
+
+  /// Builds the [FieldReflection] for [fieldName] (with [obj], usually
+  /// `null`), or `null` if the class has no such field. Implemented by the
+  /// generated code (since `2.15.0`): called by [field], which caches it.
+  @protected
+  FieldReflection<O, dynamic>? fieldImpl(String fieldName, O? obj) => null;
 
   /// Returns a static [FieldReflection] for [fieldName].
   StaticFieldReflection<O, T>? staticField<T>(String fieldName);
@@ -1504,8 +1587,65 @@ abstract class ClassReflection<O> extends Reflection<O>
             staticMethodsNames.map((e) => staticMethod(e)!),
           );
 
+  /// The [MethodReflection]s without an object already built by [method], by
+  /// method name. Used on the [getStaticInstance] (one per class).
+  ///
+  /// Created on first use, so only there: every `withObject` reflection
+  /// (kept per object) would otherwise carry an empty map.
+  Map<String, MethodReflection<O, dynamic>>? _methodsNoObjectCache;
+
+  /// The [MethodReflection]s with this instance's [object], by method name:
+  /// [_methodsNoObjectCache]'s ones `withObject(object)`. Created on first
+  /// use (a reflection whose methods aren't looked up has none).
+  Map<String, MethodReflection<O, dynamic>>? _methodsObjectCache;
+
   /// Returns a [MethodReflection] for [methodName], with the optional associated [obj].
-  MethodReflection<O, R>? method<R>(String methodName, [O? obj]);
+  ///
+  /// Built once per class by [methodImpl] (generated code) and cached; with
+  /// this instance's [object], cached per instance. Code generated before
+  /// `2.15.0` overrides this method instead.
+  MethodReflection<O, R>? method<R>(String methodName, [O? obj]) {
+    if (obj == null) {
+      if (object != null) {
+        return _methodObject<R>(methodName);
+      } else {
+        return _methodNoObject<R>(methodName);
+      }
+    } else if (identical(obj, object)) {
+      return _methodObject<R>(methodName);
+    }
+    return _methodNoObject<R>(methodName)?.withObject(obj);
+  }
+
+  /// The [method] without an object: from [_methodsNoObjectCache] of the
+  /// [getStaticInstance], built by [methodImpl] once.
+  MethodReflection<O, R>? _methodNoObject<R>(String methodName) {
+    var cache = getStaticInstance()._methodsNoObjectCache ??= {};
+    var m = cache[methodName];
+    if (m != null) return m as MethodReflection<O, R>;
+    var m2 = methodImpl(methodName, null);
+    if (m2 == null) return null;
+    cache[methodName] = m2;
+    return m2 as MethodReflection<O, R>;
+  }
+
+  /// The [method] with this instance's [object]: from [_methodsObjectCache],
+  /// or [_methodNoObject] `withObject(object)`.
+  MethodReflection<O, R>? _methodObject<R>(String methodName) {
+    var m = _methodsObjectCache?[methodName];
+    if (m != null) return m as MethodReflection<O, R>;
+    var m2 = _methodNoObject<R>(methodName);
+    if (m2 == null) return null;
+    m2 = m2.withObject(object as O);
+    (_methodsObjectCache ??= {})[methodName] = m2;
+    return m2;
+  }
+
+  /// Builds the [MethodReflection] for [methodName] (with [obj], usually
+  /// `null`), or `null` if the class has no such method. Implemented by the
+  /// generated code (since `2.15.0`): called by [method], which caches it.
+  @protected
+  MethodReflection<O, dynamic>? methodImpl(String methodName, O? obj) => null;
 
   /// Returns a static [MethodReflection] for [methodName].
   StaticMethodReflection<O, R>? staticMethod<R>(String methodName);
@@ -3687,6 +3827,14 @@ abstract class BasicFieldReflection<O, T> extends ElementReflection<O>
 typedef FieldReflectionGetterAccessor<O, T> = FieldGetter<T> Function(O? obj);
 typedef FieldReflectionSetterAccessor<O, T> = FieldSetter<T> Function(O? obj);
 
+/// Returns the field's value of [obj]: `(o) => o.name`. See
+/// [FieldReflection.direct].
+typedef FieldDirectGetter<O, T> = T Function(O obj);
+
+/// Sets the field's [value] of [obj]: `(o, v) => o.name = v`. See
+/// [FieldReflection.direct].
+typedef FieldDirectSetter<O, T> = void Function(O obj, T value);
+
 /// A class field reflection.
 class FieldReflection<O, T> extends BasicFieldReflection<O, T> {
   /// A [Function] that returns the field getter.
@@ -3698,6 +3846,15 @@ class FieldReflection<O, T> extends BasicFieldReflection<O, T> {
   /// Returns the associated object ([O]) of this field.
   /// Returns `null` for static fields.
   final O? object;
+
+  /// For a [FieldReflection.direct]: the getter, called directly by [get]
+  /// and [getFor]. `null` for a field built with accessors (code generated
+  /// before `2.15.0`).
+  final FieldDirectGetter<O, T>? _directGetter;
+
+  /// For a [FieldReflection.direct] with a setter: the setter, called
+  /// directly by [set] and [setFor].
+  final FieldDirectSetter<O, T>? _directSetter;
 
   @override
   bool get isStatic => false;
@@ -3713,7 +3870,41 @@ class FieldReflection<O, T> extends BasicFieldReflection<O, T> {
     this.object,
     super.isFinal, [
     super.annotations,
-  ]);
+  ]) : _directGetter = null,
+       _directSetter = null;
+
+  /// A field read and written by a [getter] and a [setter] (`null` for a
+  /// field without a setter) that take the object: `(o) => o.name` and
+  /// `(o, v) => o.name = v`. The generated code since `2.15.0`.
+  ///
+  /// Before, each field had a getter and a setter accessor ([getterAccessor],
+  /// [setterAccessor]: four closures, each capturing the object), which were
+  /// most of the compiled size of a field's reflection. These two are typed
+  /// and capture nothing, and [get]/[getFor]/[set]/[setFor] call them
+  /// directly. (A `switch` per class instead, by field index, was smaller
+  /// still, but its result needed a cast to [T] per read: ~3x slower
+  /// [get].) [getterAccessor] and [setterAccessor] (public API) are built on
+  /// them.
+  FieldReflection.direct(
+    super.classReflection,
+    super.declaringType,
+    super.type,
+    super.name,
+    super.nullable,
+    FieldDirectGetter<O, T> getter,
+    FieldDirectSetter<O, T>? setter,
+    this.object,
+    super.isFinal, [
+    super.annotations,
+  ]) : _directGetter = getter,
+       _directSetter = setter,
+       getterAccessor = ((o) =>
+           () => getter(o as O)),
+       // Parenthesized: a trailing `=>` would be the constructor's body.
+       setterAccessor = setter == null
+           ? null
+           : ((o) =>
+                 (v) => setter(o as O, v));
 
   FieldReflection._(
     super.classReflection,
@@ -3726,6 +3917,8 @@ class FieldReflection<O, T> extends BasicFieldReflection<O, T> {
     this.object,
     super.isFinal,
     super._annotations,
+    this._directGetter,
+    this._directSetter,
   );
 
   /// Returns a new instance that references [object].
@@ -3741,6 +3934,8 @@ class FieldReflection<O, T> extends BasicFieldReflection<O, T> {
         object,
         isFinal,
         _annotations,
+        _directGetter,
+        _directSetter,
       )
       .._hasJsonFieldHidden = _hasJsonFieldHidden
       .._hasJsonFieldVisible = _hasJsonFieldVisible
@@ -3752,12 +3947,20 @@ class FieldReflection<O, T> extends BasicFieldReflection<O, T> {
 
   @override
   T get() {
+    final directGetter = _directGetter;
+    if (directGetter != null) {
+      return directGetter(object as O);
+    }
     final getter = _getter ??= getterAccessor(object);
     return getter();
   }
 
   /// Returns this field value for the [object] instance.
   T getFor(O object) {
+    final directGetter = _directGetter;
+    if (directGetter != null) {
+      return directGetter(object);
+    }
     final getter = getterAccessor(object);
     return getter();
   }
@@ -3784,6 +3987,12 @@ class FieldReflection<O, T> extends BasicFieldReflection<O, T> {
 
   @override
   void set(T v) {
+    final directSetter = _directSetter;
+    if (directSetter != null) {
+      directSetter(object as O, v);
+      return;
+    }
+    // Also a `FieldReflection.direct` without setter: throws.
     final setter = _resolveSetter();
     setter(v);
   }
@@ -3791,6 +4000,11 @@ class FieldReflection<O, T> extends BasicFieldReflection<O, T> {
   /// Sets this field value for the [object] instance.
   /// See [setNullable].
   void setFor(O object, T v) {
+    final directSetter = _directSetter;
+    if (directSetter != null) {
+      directSetter(object, v);
+      return;
+    }
     final setterAccessor = _resolveSetterAccessor();
     final setter = setterAccessor(object);
     setter(v);

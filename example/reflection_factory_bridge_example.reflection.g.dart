@@ -1,6 +1,6 @@
 //
 // GENERATED CODE - DO NOT MODIFY BY HAND!
-// BUILDER: reflection_factory/2.14.1
+// BUILDER: reflection_factory/2.15.0
 // BUILD COMMAND: dart run build_runner build
 //
 
@@ -22,11 +22,16 @@ typedef __TI<T> = TypeInfo<T>;
 typedef __PR = ParameterReflection;
 
 mixin __ReflectionMixin {
-  static final Version _version = Version.parse('2.14.1');
+  static final Version _version = Version.parse('2.15.0');
 
   Version get reflectionFactoryVersion => _version;
 
   List<Reflection> siblingsReflection() => _siblingsReflection();
+}
+
+abstract class __ClassReflectionBase<O> extends ClassReflection<O>
+    with __ReflectionMixin {
+  __ClassReflectionBase(super.classType, super.className, [super.object]);
 }
 
 Symbol? _getSymbol(String? key) => null;
@@ -37,7 +42,7 @@ User User$fromJson(Map<String, Object?> map) =>
 User User$fromJsonEncoded(String jsonEncoded) =>
     User$reflection.staticInstance.fromJsonEncoded(jsonEncoded);
 
-class User$reflection extends ClassReflection<User> with __ReflectionMixin {
+class User$reflection extends __ClassReflectionBase<User> {
   static final Expando<User$reflection> _objectReflections = Expando();
 
   factory User$reflection([User? object]) {
@@ -103,19 +108,8 @@ class User$reflection extends ClassReflection<User> with __ReflectionMixin {
   @override
   List<String> get constructorsNames => _constructorsNames;
 
-  static final Map<String, ConstructorReflection<User>> _constructors = {};
-
   @override
-  ConstructorReflection<User>? constructor(String constructorName) {
-    var c = _constructors[constructorName];
-    if (c != null) return c;
-    c = _constructorImpl(constructorName);
-    if (c == null) return null;
-    _constructors[constructorName] = c;
-    return c;
-  }
-
-  ConstructorReflection<User>? _constructorImpl(String constructorName) {
+  ConstructorReflection<User>? constructorImpl(String constructorName) {
     var lc = constructorName.trim().toLowerCase();
 
     switch (lc) {
@@ -176,90 +170,45 @@ class User$reflection extends ClassReflection<User> with __ReflectionMixin {
   @override
   List<String> get fieldsNames => _fieldsNames;
 
-  static final Map<String, FieldReflection<User, dynamic>> _fieldsNoObject = {};
-
-  final Map<String, FieldReflection<User, dynamic>> _fieldsObject = {};
-
   @override
-  FieldReflection<User, T>? field<T>(String fieldName, [User? obj]) {
-    if (obj == null) {
-      if (object != null) {
-        return _fieldObjectImpl<T>(fieldName);
-      } else {
-        return _fieldNoObjectImpl<T>(fieldName);
-      }
-    } else if (identical(obj, object)) {
-      return _fieldObjectImpl<T>(fieldName);
-    }
-    return _fieldNoObjectImpl<T>(fieldName)?.withObject(obj);
-  }
-
-  FieldReflection<User, T>? _fieldNoObjectImpl<T>(String fieldName) {
-    final f = _fieldsNoObject[fieldName];
-    if (f != null) {
-      return f as FieldReflection<User, T>;
-    }
-    final f2 = _fieldImpl(fieldName, null);
-    if (f2 == null) return null;
-    _fieldsNoObject[fieldName] = f2;
-    return f2 as FieldReflection<User, T>;
-  }
-
-  FieldReflection<User, T>? _fieldObjectImpl<T>(String fieldName) {
-    final f = _fieldsObject[fieldName];
-    if (f != null) {
-      return f as FieldReflection<User, T>;
-    }
-    var f2 = _fieldNoObjectImpl<T>(fieldName);
-    if (f2 == null) return null;
-    f2 = f2.withObject(object!);
-    _fieldsObject[fieldName] = f2;
-    return f2;
-  }
-
-  FieldReflection<User, dynamic>? _fieldImpl(String fieldName, User? obj) {
+  FieldReflection<User, dynamic>? fieldImpl(String fieldName, User? obj) {
     obj ??= object;
 
     var lc = fieldName.trim().toLowerCase();
 
     switch (lc) {
       case 'email':
-        return FieldReflection<User, String?>(
+        return FieldReflection<User, String?>.direct(
           this,
           User,
           __TR.tString,
           'email',
           true,
-          (o) =>
-              () => o!.email,
-          (o) =>
-              (v) => o!.email = v,
+          (o) => o.email,
+          (o, v) => o.email = v,
           obj,
           false,
         );
       case 'pass':
-        return FieldReflection<User, String>(
+        return FieldReflection<User, String>.direct(
           this,
           User,
           __TR.tString,
           'pass',
           false,
-          (o) =>
-              () => o!.pass,
-          (o) =>
-              (v) => o!.pass = v,
+          (o) => o.pass,
+          (o, v) => o.pass = v,
           obj,
           false,
         );
       case 'hasemail':
-        return FieldReflection<User, bool>(
+        return FieldReflection<User, bool>.direct(
           this,
           User,
           __TR.tBool,
           'hasEmail',
           false,
-          (o) =>
-              () => o!.hasEmail,
+          (o) => o.hasEmail,
           null,
           obj,
           false,
@@ -293,49 +242,8 @@ class User$reflection extends ClassReflection<User> with __ReflectionMixin {
   @override
   List<String> get methodsNames => _methodsNames;
 
-  static final Map<String, MethodReflection<User, dynamic>> _methodsNoObject =
-      {};
-
-  final Map<String, MethodReflection<User, dynamic>> _methodsObject = {};
-
   @override
-  MethodReflection<User, R>? method<R>(String methodName, [User? obj]) {
-    if (obj == null) {
-      if (object != null) {
-        return _methodObjectImpl<R>(methodName);
-      } else {
-        return _methodNoObjectImpl<R>(methodName);
-      }
-    } else if (identical(obj, object)) {
-      return _methodObjectImpl<R>(methodName);
-    }
-    return _methodNoObjectImpl<R>(methodName)?.withObject(obj);
-  }
-
-  MethodReflection<User, R>? _methodNoObjectImpl<R>(String methodName) {
-    final m = _methodsNoObject[methodName];
-    if (m != null) {
-      return m as MethodReflection<User, R>;
-    }
-    final m2 = _methodImpl(methodName, null);
-    if (m2 == null) return null;
-    _methodsNoObject[methodName] = m2;
-    return m2 as MethodReflection<User, R>;
-  }
-
-  MethodReflection<User, R>? _methodObjectImpl<R>(String methodName) {
-    final m = _methodsObject[methodName];
-    if (m != null) {
-      return m as MethodReflection<User, R>;
-    }
-    var m2 = _methodNoObjectImpl<R>(methodName);
-    if (m2 == null) return null;
-    m2 = m2.withObject(object!);
-    _methodsObject[methodName] = m2;
-    return m2;
-  }
-
-  MethodReflection<User, dynamic>? _methodImpl(String methodName, User? obj) {
+  MethodReflection<User, dynamic>? methodImpl(String methodName, User? obj) {
     obj ??= object;
 
     var lc = methodName.trim().toLowerCase();
