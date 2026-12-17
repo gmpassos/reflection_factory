@@ -709,23 +709,21 @@ void main() {
               contains('__TR<o.Check>(o.Check)'),
               isNot(contains('__TR<Check>(Check)')),
               // `Account` can't be named here: `dynamic` (`V` included).
-              contains('FieldReflection<SpecialBox, dynamic>.indexed('),
+              contains('FieldReflection<SpecialBox, dynamic>.direct('),
+              contains('FieldReflection<FnBox, int Function(String)?>.direct('),
               contains(
-                'FieldReflection<FnBox, int Function(String)?>.indexed(',
+                'FieldReflection<RecordBox, (int, {String s})?>.direct(',
               ),
-              contains(
-                'FieldReflection<RecordBox, (int, {String s})?>.indexed(',
-              ),
-              // The setters' casts, to the same types:
-              contains('__o.value = __v as int Function(String)?;'),
-              contains('__o.value = __v as (int, {String s})?;'),
+              // A typed getter and setter per field (no casts):
+              contains('(o) => o.value'),
+              contains('(o, v) => o.value = v'),
               isNot(contains('Account?')),
               isNot(contains('__TR<Account>')),
               isNot(contains('Account\$reflection()')),
               // `late T last` as `String?`: `nullable` is `true`.
               matches(
                 RegExp(
-                  r"FieldReflection<NullableLate, String\?>\.indexed\(\s*"
+                  r"FieldReflection<NullableLate, String\?>\.direct\(\s*"
                   r"this,\s*Late,"
                   r"\s*__TR.tString,\s*'last',\s*true,",
                 ),

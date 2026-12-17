@@ -377,53 +377,49 @@ class TestAddressWithReflection$reflection
 
     switch (lc) {
       case 'id':
-        return FieldReflection<TestAddressWithReflection, int?>.indexed(
+        return FieldReflection<TestAddressWithReflection, int?>.direct(
           this,
           TestAddressWithReflection,
           __TR.tInt,
           'id',
           true,
-          0,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.id,
+          (o, v) => o.id = v,
           obj,
           false,
         );
       case 'state':
-        return FieldReflection<TestAddressWithReflection, String>.indexed(
+        return FieldReflection<TestAddressWithReflection, String>.direct(
           this,
           TestAddressWithReflection,
           __TR.tString,
           'state',
           false,
-          1,
-          _getFieldValue,
+          (o) => o.state,
           null,
           obj,
           true,
         );
       case 'city':
-        return FieldReflection<TestAddressWithReflection, String>.indexed(
+        return FieldReflection<TestAddressWithReflection, String>.direct(
           this,
           TestAddressWithReflection,
           __TR.tString,
           'city',
           false,
-          2,
-          _getFieldValue,
+          (o) => o.city,
           null,
           obj,
           true,
         );
       case 'hashcode':
-        return FieldReflection<TestAddressWithReflection, int>.indexed(
+        return FieldReflection<TestAddressWithReflection, int>.direct(
           this,
           TestAddressWithReflection,
           __TR.tInt,
           'hashCode',
           false,
-          3,
-          _getFieldValue,
+          (o) => o.hashCode,
           null,
           obj,
           false,
@@ -431,26 +427,6 @@ class TestAddressWithReflection$reflection
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestAddressWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.id,
-        1 => __o.state,
-        2 => __o.city,
-        3 => __o.hashCode,
-        _ => null,
-      };
-
-  static void _setFieldValue(
-    TestAddressWithReflection __o,
-    int __i,
-    Object? __v,
-  ) {
-    switch (__i) {
-      case 0:
-        __o.id = __v as int?;
     }
   }
 
@@ -776,14 +752,13 @@ class TestCompanyWithReflection$reflection
 
     switch (lc) {
       case 'name':
-        return FieldReflection<TestCompanyWithReflection, String>.indexed(
+        return FieldReflection<TestCompanyWithReflection, String>.direct(
           this,
           TestCompanyWithReflection,
           __TR.tString,
           'name',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.name,
           null,
           obj,
           true,
@@ -792,27 +767,25 @@ class TestCompanyWithReflection$reflection
         return FieldReflection<
           TestCompanyWithReflection,
           TestAddressWithReflection?
-        >.indexed(
+        >.direct(
           this,
           TestCompanyWithReflection,
           const __TR<TestAddressWithReflection>(TestAddressWithReflection),
           'mainAddress',
           true,
-          1,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.mainAddress,
+          (o, v) => o.mainAddress = v,
           obj,
           false,
         );
       case 'extranames':
-        return FieldReflection<TestCompanyWithReflection, List<String>>.indexed(
+        return FieldReflection<TestCompanyWithReflection, List<String>>.direct(
           this,
           TestCompanyWithReflection,
           __TR.tListString,
           'extraNames',
           false,
-          2,
-          _getFieldValue,
+          (o) => o.extraNames,
           null,
           obj,
           true,
@@ -821,7 +794,7 @@ class TestCompanyWithReflection$reflection
         return FieldReflection<
           TestCompanyWithReflection,
           List<TestAddressWithReflection>
-        >.indexed(
+        >.direct(
           this,
           TestCompanyWithReflection,
           const __TR<List<TestAddressWithReflection>>(List, <__TR>[
@@ -829,9 +802,8 @@ class TestCompanyWithReflection$reflection
           ]),
           'branchesAddresses',
           false,
-          3,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.branchesAddresses,
+          (o, v) => o.branchesAddresses = v,
           obj,
           false,
         );
@@ -839,7 +811,7 @@ class TestCompanyWithReflection$reflection
         return FieldReflection<
           TestCompanyWithReflection,
           List<TestAddressWithReflection>
-        >.indexed(
+        >.direct(
           this,
           TestCompanyWithReflection,
           const __TR<List<TestAddressWithReflection>>(List, <__TR>[
@@ -847,35 +819,32 @@ class TestCompanyWithReflection$reflection
           ]),
           'extraAddresses',
           false,
-          4,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.extraAddresses,
+          (o, v) => o.extraAddresses = v,
           obj,
           false,
         );
       case 'local':
-        return FieldReflection<TestCompanyWithReflection, bool>.indexed(
+        return FieldReflection<TestCompanyWithReflection, bool>.direct(
           this,
           TestCompanyWithReflection,
           __TR.tBool,
           'local',
           false,
-          5,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.local,
+          (o, v) => o.local = v,
           obj,
           false,
           const [JsonField.hidden()],
         );
       case 'hashcode':
-        return FieldReflection<TestCompanyWithReflection, int>.indexed(
+        return FieldReflection<TestCompanyWithReflection, int>.direct(
           this,
           TestCompanyWithReflection,
           __TR.tInt,
           'hashCode',
           false,
-          6,
-          _getFieldValue,
+          (o) => o.hashCode,
           null,
           obj,
           false,
@@ -883,35 +852,6 @@ class TestCompanyWithReflection$reflection
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestCompanyWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.name,
-        1 => __o.mainAddress,
-        2 => __o.extraNames,
-        3 => __o.branchesAddresses,
-        4 => __o.extraAddresses,
-        5 => __o.local,
-        6 => __o.hashCode,
-        _ => null,
-      };
-
-  static void _setFieldValue(
-    TestCompanyWithReflection __o,
-    int __i,
-    Object? __v,
-  ) {
-    switch (__i) {
-      case 1:
-        __o.mainAddress = __v as TestAddressWithReflection?;
-      case 3:
-        __o.branchesAddresses = __v as List<TestAddressWithReflection>;
-      case 4:
-        __o.extraAddresses = __v as List<TestAddressWithReflection>;
-      case 5:
-        __o.local = __v as bool;
     }
   }
 
@@ -1152,41 +1092,38 @@ class TestDataWithReflection$reflection
 
     switch (lc) {
       case 'name':
-        return FieldReflection<TestDataWithReflection, String>.indexed(
+        return FieldReflection<TestDataWithReflection, String>.direct(
           this,
           TestDataWithReflection,
           __TR.tString,
           'name',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.name,
           null,
           obj,
           true,
         );
       case 'id':
-        return FieldReflection<TestDataWithReflection, BigInt>.indexed(
+        return FieldReflection<TestDataWithReflection, BigInt>.direct(
           this,
           TestDataWithReflection,
           __TR.tBigInt,
           'id',
           false,
-          1,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.id,
+          (o, v) => o.id = v,
           obj,
           false,
         );
       case 'bytes':
-        return FieldReflection<TestDataWithReflection, Uint8List>.indexed(
+        return FieldReflection<TestDataWithReflection, Uint8List>.direct(
           this,
           TestDataWithReflection,
           const __TR<Uint8List>(Uint8List),
           'bytes',
           false,
-          2,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.bytes,
+          (o, v) => o.bytes = v,
           obj,
           false,
         );
@@ -1194,27 +1131,25 @@ class TestDataWithReflection$reflection
         return FieldReflection<
           TestDataWithReflection,
           TestDomainWithReflection?
-        >.indexed(
+        >.direct(
           this,
           TestDataWithReflection,
           const __TR<TestDomainWithReflection>(TestDomainWithReflection),
           'domain',
           true,
-          3,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.domain,
+          (o, v) => o.domain = v,
           obj,
           false,
         );
       case 'hashcode':
-        return FieldReflection<TestDataWithReflection, int>.indexed(
+        return FieldReflection<TestDataWithReflection, int>.direct(
           this,
           TestDataWithReflection,
           __TR.tInt,
           'hashCode',
           false,
-          4,
-          _getFieldValue,
+          (o) => o.hashCode,
           null,
           obj,
           false,
@@ -1222,27 +1157,6 @@ class TestDataWithReflection$reflection
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestDataWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.name,
-        1 => __o.id,
-        2 => __o.bytes,
-        3 => __o.domain,
-        4 => __o.hashCode,
-        _ => null,
-      };
-
-  static void _setFieldValue(TestDataWithReflection __o, int __i, Object? __v) {
-    switch (__i) {
-      case 1:
-        __o.id = __v as BigInt;
-      case 2:
-        __o.bytes = __v as Uint8List;
-      case 3:
-        __o.domain = __v as TestDomainWithReflection?;
     }
   }
 
@@ -1486,27 +1400,25 @@ class TestDomainWithReflection$reflection
 
     switch (lc) {
       case 'name':
-        return FieldReflection<TestDomainWithReflection, String>.indexed(
+        return FieldReflection<TestDomainWithReflection, String>.direct(
           this,
           TestDomainWithReflection,
           __TR.tString,
           'name',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.name,
           null,
           obj,
           true,
         );
       case 'suffix':
-        return FieldReflection<TestDomainWithReflection, String>.indexed(
+        return FieldReflection<TestDomainWithReflection, String>.direct(
           this,
           TestDomainWithReflection,
           __TR.tString,
           'suffix',
           false,
-          1,
-          _getFieldValue,
+          (o) => o.suffix,
           null,
           obj,
           true,
@@ -1515,14 +1427,13 @@ class TestDomainWithReflection$reflection
         return FieldReflection<
           TestDomainWithReflection,
           DomainFunction?
-        >.indexed(
+        >.direct(
           this,
           TestDomainWithReflection,
           const __TR<DomainFunction>(DomainFunction),
           'domainFunction',
           true,
-          2,
-          _getFieldValue,
+          (o) => o.domainFunction,
           null,
           obj,
           true,
@@ -1531,27 +1442,25 @@ class TestDomainWithReflection$reflection
         return FieldReflection<
           TestDomainWithReflection,
           bool Function()?
-        >.indexed(
+        >.direct(
           this,
           TestDomainWithReflection,
           __TR.tFunction,
           'extraFunction',
           true,
-          3,
-          _getFieldValue,
+          (o) => o.extraFunction,
           null,
           obj,
           true,
         );
       case 'hashcode':
-        return FieldReflection<TestDomainWithReflection, int>.indexed(
+        return FieldReflection<TestDomainWithReflection, int>.direct(
           this,
           TestDomainWithReflection,
           __TR.tInt,
           'hashCode',
           false,
-          4,
-          _getFieldValue,
+          (o) => o.hashCode,
           null,
           obj,
           false,
@@ -1561,16 +1470,6 @@ class TestDomainWithReflection$reflection
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestDomainWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.name,
-        1 => __o.suffix,
-        2 => __o.domainFunction,
-        3 => __o.extraFunction,
-        4 => __o.hashCode,
-        _ => null,
-      };
 
   @override
   Map<String, dynamic> getFieldsValues(
@@ -2065,14 +1964,13 @@ class TestFranchiseWithReflection$reflection
 
     switch (lc) {
       case 'name':
-        return FieldReflection<TestFranchiseWithReflection, String>.indexed(
+        return FieldReflection<TestFranchiseWithReflection, String>.direct(
           this,
           TestFranchiseWithReflection,
           __TR.tString,
           'name',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.name,
           null,
           obj,
           true,
@@ -2081,7 +1979,7 @@ class TestFranchiseWithReflection$reflection
         return FieldReflection<
           TestFranchiseWithReflection,
           Map<String, TestAddressWithReflection>
-        >.indexed(
+        >.direct(
           this,
           TestFranchiseWithReflection,
           const __TR<Map<String, TestAddressWithReflection>>(Map, <__TR>[
@@ -2090,21 +1988,19 @@ class TestFranchiseWithReflection$reflection
           ]),
           'addresses',
           false,
-          1,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.addresses,
+          (o, v) => o.addresses = v,
           obj,
           false,
         );
       case 'hashcode':
-        return FieldReflection<TestFranchiseWithReflection, int>.indexed(
+        return FieldReflection<TestFranchiseWithReflection, int>.direct(
           this,
           TestFranchiseWithReflection,
           __TR.tInt,
           'hashCode',
           false,
-          2,
-          _getFieldValue,
+          (o) => o.hashCode,
           null,
           obj,
           false,
@@ -2112,25 +2008,6 @@ class TestFranchiseWithReflection$reflection
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestFranchiseWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.name,
-        1 => __o.addresses,
-        2 => __o.hashCode,
-        _ => null,
-      };
-
-  static void _setFieldValue(
-    TestFranchiseWithReflection __o,
-    int __i,
-    Object? __v,
-  ) {
-    switch (__i) {
-      case 1:
-        __o.addresses = __v as Map<String, TestAddressWithReflection>;
     }
   }
 
@@ -2323,46 +2200,31 @@ class TestName$reflection extends __ClassReflectionBase<TestName> {
 
     switch (lc) {
       case 'name':
-        return FieldReflection<TestName, String?>.indexed(
+        return FieldReflection<TestName, String?>.direct(
           this,
           TestName,
           __TR.tString,
           'name',
           true,
-          0,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.name,
+          (o, v) => o.name = v,
           obj,
           false,
         );
       case 'isempty':
-        return FieldReflection<TestName, bool>.indexed(
+        return FieldReflection<TestName, bool>.direct(
           this,
           TestName,
           __TR.tBool,
           'isEmpty',
           false,
-          1,
-          _getFieldValue,
+          (o) => o.isEmpty,
           null,
           obj,
           false,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestName __o, int __i) => switch (__i) {
-    0 => __o.name,
-    1 => __o.isEmpty,
-    _ => null,
-  };
-
-  static void _setFieldValue(TestName __o, int __i, Object? __v) {
-    switch (__i) {
-      case 0:
-        __o.name = __v as String?;
     }
   }
 
@@ -2578,48 +2440,32 @@ class TestOpAWithReflection$reflection
 
     switch (lc) {
       case 'value':
-        return FieldReflection<TestOpAWithReflection, int>.indexed(
+        return FieldReflection<TestOpAWithReflection, int>.direct(
           this,
           TestOpAWithReflection,
           __TR.tInt,
           'value',
           false,
-          0,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.value,
+          (o, v) => o.value = v,
           obj,
           false,
           const [override, override],
         );
       case 'type':
-        return FieldReflection<TestOpAWithReflection, String>.indexed(
+        return FieldReflection<TestOpAWithReflection, String>.direct(
           this,
           TestOpWithReflection,
           __TR.tString,
           'type',
           false,
-          1,
-          _getFieldValue,
+          (o) => o.type,
           null,
           obj,
           true,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestOpAWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.value,
-        1 => __o.type,
-        _ => null,
-      };
-
-  static void _setFieldValue(TestOpAWithReflection __o, int __i, Object? __v) {
-    switch (__i) {
-      case 0:
-        __o.value = __v as int;
     }
   }
 
@@ -2882,63 +2728,43 @@ class TestOpBWithReflection$reflection
 
     switch (lc) {
       case 'amount':
-        return FieldReflection<TestOpBWithReflection, double>.indexed(
+        return FieldReflection<TestOpBWithReflection, double>.direct(
           this,
           TestOpBWithReflection,
           __TR.tDouble,
           'amount',
           false,
-          0,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.amount,
+          (o, v) => o.amount = v,
           obj,
           false,
         );
       case 'type':
-        return FieldReflection<TestOpBWithReflection, String>.indexed(
+        return FieldReflection<TestOpBWithReflection, String>.direct(
           this,
           TestOpWithReflection,
           __TR.tString,
           'type',
           false,
-          1,
-          _getFieldValue,
+          (o) => o.type,
           null,
           obj,
           true,
         );
       case 'value':
-        return FieldReflection<TestOpBWithReflection, double?>.indexed(
+        return FieldReflection<TestOpBWithReflection, double?>.direct(
           this,
           WithValue,
           __TR.tDouble,
           'value',
           true,
-          2,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.value,
+          (o, v) => o.value = v,
           obj,
           false,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestOpBWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.amount,
-        1 => __o.type,
-        2 => __o.value,
-        _ => null,
-      };
-
-  static void _setFieldValue(TestOpBWithReflection __o, int __i, Object? __v) {
-    switch (__i) {
-      case 0:
-        __o.amount = __v as double;
-      case 2:
-        __o.value = __v as double?;
     }
   }
 
@@ -3212,47 +3038,31 @@ class TestOpWithReflection$reflection
 
     switch (lc) {
       case 'type':
-        return FieldReflection<TestOpWithReflection, String>.indexed(
+        return FieldReflection<TestOpWithReflection, String>.direct(
           this,
           TestOpWithReflection,
           __TR.tString,
           'type',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.type,
           null,
           obj,
           true,
         );
       case 'value':
-        return FieldReflection<TestOpWithReflection, dynamic>.indexed(
+        return FieldReflection<TestOpWithReflection, dynamic>.direct(
           this,
           WithValue,
           __TR.tDynamic,
           'value',
           true,
-          1,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.value,
+          (o, v) => o.value = v,
           obj,
           false,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestOpWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.type,
-        1 => __o.value,
-        _ => null,
-      };
-
-  static void _setFieldValue(TestOpWithReflection __o, int __i, Object? __v) {
-    switch (__i) {
-      case 1:
-        __o.value = __v as dynamic;
     }
   }
 
@@ -3587,14 +3397,13 @@ class TestPayloadWithReflection$reflection
 
     switch (lc) {
       case 'name':
-        return FieldReflection<TestPayloadWithReflection, String>.indexed(
+        return FieldReflection<TestPayloadWithReflection, String>.direct(
           this,
           TestPayloadWithReflection,
           __TR.tString,
           'name',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.name,
           null,
           obj,
           true,
@@ -3603,7 +3412,7 @@ class TestPayloadWithReflection$reflection
         return FieldReflection<
           TestPayloadWithReflection,
           Map<dynamic, dynamic>
-        >.indexed(
+        >.direct(
           this,
           TestPayloadWithReflection,
           const __TR<Map<dynamic, dynamic>>(Map, <__TR>[
@@ -3612,9 +3421,8 @@ class TestPayloadWithReflection$reflection
           ]),
           'data',
           false,
-          1,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.data,
+          (o, v) => o.data = v,
           obj,
           false,
         );
@@ -3622,15 +3430,14 @@ class TestPayloadWithReflection$reflection
         return FieldReflection<
           TestPayloadWithReflection,
           Map<String, dynamic>
-        >.indexed(
+        >.direct(
           this,
           TestPayloadWithReflection,
           __TR.tMapStringDynamic,
           'attributes',
           false,
-          2,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.attributes,
+          (o, v) => o.attributes = v,
           obj,
           false,
         );
@@ -3638,7 +3445,7 @@ class TestPayloadWithReflection$reflection
         return FieldReflection<
           TestPayloadWithReflection,
           List<Map<dynamic, dynamic>>
-        >.indexed(
+        >.direct(
           this,
           TestPayloadWithReflection,
           const __TR<List<Map>>(List, <__TR>[
@@ -3649,9 +3456,8 @@ class TestPayloadWithReflection$reflection
           ]),
           'rows',
           false,
-          3,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.rows,
+          (o, v) => o.rows = v,
           obj,
           false,
         );
@@ -3659,82 +3465,43 @@ class TestPayloadWithReflection$reflection
         return FieldReflection<
           TestPayloadWithReflection,
           List<List<dynamic>>
-        >.indexed(
+        >.direct(
           this,
           TestPayloadWithReflection,
           const __TR<List<List>>(List, <__TR>[__TR.tListDynamic]),
           'matrix',
           false,
-          4,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.matrix,
+          (o, v) => o.matrix = v,
           obj,
           false,
         );
       case 'items':
-        return FieldReflection<
-          TestPayloadWithReflection,
-          List<dynamic>
-        >.indexed(
+        return FieldReflection<TestPayloadWithReflection, List<dynamic>>.direct(
           this,
           TestPayloadWithReflection,
           __TR.tListDynamic,
           'items',
           false,
-          5,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.items,
+          (o, v) => o.items = v,
           obj,
           false,
         );
       case 'extra':
-        return FieldReflection<TestPayloadWithReflection, dynamic>.indexed(
+        return FieldReflection<TestPayloadWithReflection, dynamic>.direct(
           this,
           TestPayloadWithReflection,
           __TR.tDynamic,
           'extra',
           false,
-          6,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.extra,
+          (o, v) => o.extra = v,
           obj,
           false,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestPayloadWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.name,
-        1 => __o.data,
-        2 => __o.attributes,
-        3 => __o.rows,
-        4 => __o.matrix,
-        5 => __o.items,
-        6 => __o.extra,
-        _ => null,
-      };
-
-  static void _setFieldValue(
-    TestPayloadWithReflection __o,
-    int __i,
-    Object? __v,
-  ) {
-    switch (__i) {
-      case 1:
-        __o.data = __v as Map<dynamic, dynamic>;
-      case 2:
-        __o.attributes = __v as Map<String, dynamic>;
-      case 3:
-        __o.rows = __v as List<Map<dynamic, dynamic>>;
-      case 4:
-        __o.matrix = __v as List<List<dynamic>>;
-      case 5:
-        __o.items = __v as List<dynamic>;
-      case 6:
-        __o.extra = __v as dynamic;
     }
   }
 
@@ -3993,14 +3760,13 @@ class TestTransactionWithReflection$reflection
         return FieldReflection<
           TestTransactionWithReflection,
           TestUserWithReflection
-        >.indexed(
+        >.direct(
           this,
           TestTransactionWithReflection,
           const __TR<TestUserWithReflection>(TestUserWithReflection),
           'fromUser',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.fromUser,
           null,
           obj,
           true,
@@ -4009,27 +3775,25 @@ class TestTransactionWithReflection$reflection
         return FieldReflection<
           TestTransactionWithReflection,
           TestUserWithReflection
-        >.indexed(
+        >.direct(
           this,
           TestTransactionWithReflection,
           const __TR<TestUserWithReflection>(TestUserWithReflection),
           'toUser',
           false,
-          1,
-          _getFieldValue,
+          (o) => o.toUser,
           null,
           obj,
           true,
         );
       case 'amount':
-        return FieldReflection<TestTransactionWithReflection, int>.indexed(
+        return FieldReflection<TestTransactionWithReflection, int>.direct(
           this,
           TestTransactionWithReflection,
           __TR.tInt,
           'amount',
           false,
-          2,
-          _getFieldValue,
+          (o) => o.amount,
           null,
           obj,
           true,
@@ -4038,14 +3802,6 @@ class TestTransactionWithReflection$reflection
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestTransactionWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.fromUser,
-        1 => __o.toUser,
-        2 => __o.amount,
-        _ => null,
-      };
 
   @override
   Map<String, dynamic> getFieldsValues(
@@ -4266,69 +4022,64 @@ class TestUserWithReflection$reflection
 
     switch (lc) {
       case 'id':
-        return FieldReflection<TestUserWithReflection, int?>.indexed(
+        return FieldReflection<TestUserWithReflection, int?>.direct(
           this,
           TestUserWithReflection,
           __TR.tInt,
           'id',
           true,
-          0,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.id,
+          (o, v) => o.id = v,
           obj,
           false,
         );
       case 'name':
-        return FieldReflection<TestUserWithReflection, String>.indexed(
+        return FieldReflection<TestUserWithReflection, String>.direct(
           this,
           TestUserWithReflection,
           __TR.tString,
           'name',
           false,
-          1,
-          _getFieldValue,
+          (o) => o.name,
           null,
           obj,
           true,
         );
       case 'email':
-        return FieldReflection<TestUserWithReflection, String?>.indexed(
+        return FieldReflection<TestUserWithReflection, String?>.direct(
           this,
           TestUserWithReflection,
           __TR.tString,
           'email',
           true,
-          2,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.email,
+          (o, v) => o.email = v,
           obj,
           false,
           const [JsonField.visible()],
         );
       case 'password':
-        return FieldReflection<TestUserWithReflection, String?>.indexed(
+        return FieldReflection<TestUserWithReflection, String?>.direct(
           this,
           TestUserWithReflection,
           __TR.tString,
           'password',
           true,
-          3,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.password,
+          (o, v) => o.password = v,
           obj,
           false,
           const [JsonField.hidden()],
         );
       case 'enabled':
-        return FieldReflection<TestUserWithReflection, bool>.indexed(
+        return FieldReflection<TestUserWithReflection, bool>.direct(
           this,
           TestUserWithReflection,
           __TR.tBool,
           'enabled',
           false,
-          4,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.enabled,
+          (o, v) => o.enabled = v,
           obj,
           false,
         );
@@ -4336,69 +4087,64 @@ class TestUserWithReflection$reflection
         return FieldReflection<
           TestUserWithReflection,
           TestEnumWithReflection
-        >.indexed(
+        >.direct(
           this,
           TestUserWithReflection,
           const __TR<TestEnumWithReflection>(TestEnumWithReflection),
           'axis',
           false,
-          5,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.axis,
+          (o, v) => o.axis = v,
           obj,
           false,
         );
       case 'level':
-        return FieldReflection<TestUserWithReflection, int?>.indexed(
+        return FieldReflection<TestUserWithReflection, int?>.direct(
           this,
           TestUserWithReflection,
           __TR.tInt,
           'level',
           true,
-          6,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.level,
+          (o, v) => o.level = v,
           obj,
           false,
           const [JsonFieldAlias('theLevel')],
         );
       case 'isenabled':
-        return FieldReflection<TestUserWithReflection, bool>.indexed(
+        return FieldReflection<TestUserWithReflection, bool>.direct(
           this,
           TestUserWithReflection,
           __TR.tBool,
           'isEnabled',
           false,
-          7,
-          _getFieldValue,
+          (o) => o.isEnabled,
           null,
           obj,
           false,
           const [JsonField.visible()],
         );
       case 'isnotenabled':
-        return FieldReflection<TestUserWithReflection, bool>.indexed(
+        return FieldReflection<TestUserWithReflection, bool>.direct(
           this,
           TestUserWithReflection,
           __TR.tBool,
           'isNotEnabled',
           false,
-          8,
-          _getFieldValue,
+          (o) => o.isNotEnabled,
           null,
           obj,
           false,
           const [JsonField.hidden()],
         );
       case 'hashcode':
-        return FieldReflection<TestUserWithReflection, int>.indexed(
+        return FieldReflection<TestUserWithReflection, int>.direct(
           this,
           TestUserWithReflection,
           __TR.tInt,
           'hashCode',
           false,
-          9,
-          _getFieldValue,
+          (o) => o.hashCode,
           null,
           obj,
           false,
@@ -4406,38 +4152,6 @@ class TestUserWithReflection$reflection
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestUserWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.id,
-        1 => __o.name,
-        2 => __o.email,
-        3 => __o.password,
-        4 => __o.enabled,
-        5 => __o.axis,
-        6 => __o.level,
-        7 => __o.isEnabled,
-        8 => __o.isNotEnabled,
-        9 => __o.hashCode,
-        _ => null,
-      };
-
-  static void _setFieldValue(TestUserWithReflection __o, int __i, Object? __v) {
-    switch (__i) {
-      case 0:
-        __o.id = __v as int?;
-      case 2:
-        __o.email = __v as String?;
-      case 3:
-        __o.password = __v as String?;
-      case 4:
-        __o.enabled = __v as bool;
-      case 5:
-        __o.axis = __v as TestEnumWithReflection;
-      case 6:
-        __o.level = __v as int?;
     }
   }
 

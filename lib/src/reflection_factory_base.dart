@@ -3816,15 +3816,13 @@ abstract class BasicFieldReflection<O, T> extends ElementReflection<O>
 typedef FieldReflectionGetterAccessor<O, T> = FieldGetter<T> Function(O? obj);
 typedef FieldReflectionSetterAccessor<O, T> = FieldSetter<T> Function(O? obj);
 
-/// Returns the value of the field at [index] of [obj]: one per generated
-/// class, a `switch` on the index of each of its fields. See
-/// [FieldReflection.indexed].
-typedef FieldsValueGetter<O> = Object? Function(O obj, int index);
+/// Returns the field's value of [obj]: `(o) => o.name`. See
+/// [FieldReflection.direct].
+typedef FieldDirectGetter<O, T> = T Function(O obj);
 
-/// Sets [value] to the field at [index] of [obj]: one per generated class,
-/// a `switch` on the index of each of its fields with a setter. See
-/// [FieldReflection.indexed].
-typedef FieldsValueSetter<O> = void Function(O obj, int index, Object? value);
+/// Sets the field's [value] of [obj]: `(o, v) => o.name = v`. See
+/// [FieldReflection.direct].
+typedef FieldDirectSetter<O, T> = void Function(O obj, T value);
 
 /// A class field reflection.
 class FieldReflection<O, T> extends BasicFieldReflection<O, T> {
@@ -3838,18 +3836,14 @@ class FieldReflection<O, T> extends BasicFieldReflection<O, T> {
   /// Returns `null` for static fields.
   final O? object;
 
-  /// For a [FieldReflection.indexed]: its class's getter `switch`, called
-  /// directly by [get] and [getFor] (no accessor closures). `null` for a
-  /// field built with accessors (code generated before `2.15.0`).
-  final FieldsValueGetter<O>? _fieldsGetter;
+  /// For a [FieldReflection.direct]: the getter, called directly by [get]
+  /// and [getFor]. `null` for a field built with accessors (code generated
+  /// before `2.15.0`).
+  final FieldDirectGetter<O, T>? _directGetter;
 
-  /// For a [FieldReflection.indexed] with a setter: its class's setter
-  /// `switch`, called directly by [set] and [setFor].
-  final FieldsValueSetter<O>? _fieldsSetter;
-
-  /// For a [FieldReflection.indexed]: this field's index in [_fieldsGetter]
-  /// and [_fieldsSetter]; `-1` otherwise.
-  final int _fieldIndex;
+  /// For a [FieldReflection.direct] with a setter: the setter, called
+  /// directly by [set] and [setFor].
+  final FieldDirectSetter<O, T>? _directSetter;
 
   @override
   bool get isStatic => false;
@@ -3865,42 +3859,41 @@ class FieldReflection<O, T> extends BasicFieldReflection<O, T> {
     this.object,
     super.isFinal, [
     super.annotations,
-  ]) : _fieldsGetter = null,
-       _fieldsSetter = null,
-       _fieldIndex = -1;
+  ]) : _directGetter = null,
+       _directSetter = null;
 
-  /// A field read and written through its class's [fieldsGetter] and
-  /// [fieldsSetter] (`null` for a field without a setter), by its [index]:
-  /// the generated code since `2.15.0`.
+  /// A field read and written by a [getter] and a [setter] (`null` for a
+  /// field without a setter) that take the object: `(o) => o.name` and
+  /// `(o, v) => o.name = v`. The generated code since `2.15.0`.
   ///
-  /// The class has one getter and one setter `switch` for all its fields,
-  /// instead of a getter and a setter closure pair per field (four
-  /// closures), which were most of the compiled size of a field's
-  /// reflection. [get]/[getFor]/[set]/[setFor] call the `switch` directly;
-  /// [getterAccessor] and [setterAccessor] (public API) are built on it,
-  /// from a single site in this library.
-  FieldReflection.indexed(
+  /// Before, each field had a getter and a setter accessor ([getterAccessor],
+  /// [setterAccessor]: four closures, each capturing the object), which were
+  /// most of the compiled size of a field's reflection. These two are typed
+  /// and capture nothing, and [get]/[getFor]/[set]/[setFor] call them
+  /// directly. (A `switch` per class instead, by field index, was smaller
+  /// still, but its result needed a cast to [T] per read: ~3x slower
+  /// [get].) [getterAccessor] and [setterAccessor] (public API) are built on
+  /// them.
+  FieldReflection.direct(
     super.classReflection,
     super.declaringType,
     super.type,
     super.name,
     super.nullable,
-    int index,
-    FieldsValueGetter<O> fieldsGetter,
-    FieldsValueSetter<O>? fieldsSetter,
+    FieldDirectGetter<O, T> getter,
+    FieldDirectSetter<O, T>? setter,
     this.object,
     super.isFinal, [
     super.annotations,
-  ]) : _fieldsGetter = fieldsGetter,
-       _fieldsSetter = fieldsSetter,
-       _fieldIndex = index,
+  ]) : _directGetter = getter,
+       _directSetter = setter,
        getterAccessor = ((o) =>
-           () => fieldsGetter(o as O, index) as T),
+           () => getter(o as O)),
        // Parenthesized: a trailing `=>` would be the constructor's body.
-       setterAccessor = fieldsSetter == null
+       setterAccessor = setter == null
            ? null
            : ((o) =>
-                 (v) => fieldsSetter(o as O, index, v));
+                 (v) => setter(o as O, v));
 
   FieldReflection._(
     super.classReflection,
@@ -3913,9 +3906,8 @@ class FieldReflection<O, T> extends BasicFieldReflection<O, T> {
     this.object,
     super.isFinal,
     super._annotations,
-    this._fieldsGetter,
-    this._fieldsSetter,
-    this._fieldIndex,
+    this._directGetter,
+    this._directSetter,
   );
 
   /// Returns a new instance that references [object].
@@ -3931,9 +3923,8 @@ class FieldReflection<O, T> extends BasicFieldReflection<O, T> {
         object,
         isFinal,
         _annotations,
-        _fieldsGetter,
-        _fieldsSetter,
-        _fieldIndex,
+        _directGetter,
+        _directSetter,
       )
       .._hasJsonFieldHidden = _hasJsonFieldHidden
       .._hasJsonFieldVisible = _hasJsonFieldVisible
@@ -3945,9 +3936,9 @@ class FieldReflection<O, T> extends BasicFieldReflection<O, T> {
 
   @override
   T get() {
-    final fieldsGetter = _fieldsGetter;
-    if (fieldsGetter != null) {
-      return fieldsGetter(object as O, _fieldIndex) as T;
+    final directGetter = _directGetter;
+    if (directGetter != null) {
+      return directGetter(object as O);
     }
     final getter = _getter ??= getterAccessor(object);
     return getter();
@@ -3955,9 +3946,9 @@ class FieldReflection<O, T> extends BasicFieldReflection<O, T> {
 
   /// Returns this field value for the [object] instance.
   T getFor(O object) {
-    final fieldsGetter = _fieldsGetter;
-    if (fieldsGetter != null) {
-      return fieldsGetter(object, _fieldIndex) as T;
+    final directGetter = _directGetter;
+    if (directGetter != null) {
+      return directGetter(object);
     }
     final getter = getterAccessor(object);
     return getter();
@@ -3985,12 +3976,12 @@ class FieldReflection<O, T> extends BasicFieldReflection<O, T> {
 
   @override
   void set(T v) {
-    final fieldsSetter = _fieldsSetter;
-    if (fieldsSetter != null) {
-      fieldsSetter(object as O, _fieldIndex, v);
+    final directSetter = _directSetter;
+    if (directSetter != null) {
+      directSetter(object as O, v);
       return;
     }
-    // Also a `FieldReflection.indexed` without setter: throws.
+    // Also a `FieldReflection.direct` without setter: throws.
     final setter = _resolveSetter();
     setter(v);
   }
@@ -3998,9 +3989,9 @@ class FieldReflection<O, T> extends BasicFieldReflection<O, T> {
   /// Sets this field value for the [object] instance.
   /// See [setNullable].
   void setFor(O object, T v) {
-    final fieldsSetter = _fieldsSetter;
-    if (fieldsSetter != null) {
-      fieldsSetter(object, _fieldIndex, v);
+    final directSetter = _directSetter;
+    if (directSetter != null) {
+      directSetter(object, v);
       return;
     }
     final setterAccessor = _resolveSetterAccessor();

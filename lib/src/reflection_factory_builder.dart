@@ -1748,14 +1748,6 @@ class _EnumTree<T> extends RecursiveElementVisitor2<T> {
 }
 
 class _ClassTree<T> extends RecursiveElementVisitor2<T> {
-  /// The generated static `switch` that reads a field of the class by its
-  /// index (a `FieldsValueGetter`), see [_buildFields].
-  static const _fieldsValueGetterName = r'_getFieldValue';
-
-  /// The generated static `switch` that sets a field of the class by its
-  /// index (a `FieldsValueSetter`), see [_buildFields].
-  static const _fieldsValueSetterName = r'_setFieldValue';
-
   final _TypeAliasTable typeAliasTable;
 
   final ClassElement _classElement;
@@ -2293,15 +2285,6 @@ class _ClassTree<T> extends RecursiveElementVisitor2<T> {
       return;
     }
 
-    // Each field is read and written by its index, through one getter and
-    // one setter `switch` for the whole class (`FieldReflection.indexed`,
-    // since 2.15.0), instead of four closures per field. Built below, after
-    // `fieldImpl`, from these per-field codes:
-    var fieldIndexes = {for (var (i, name) in entries.keys.indexed) name: i};
-    var getterCases = StringBuffer();
-    var setterCases = StringBuffer();
-    var casesWritten = <String>{};
-
     // `ClassReflection.field` caches what this builds, per class and per
     // object (since 2.15.0; before, each class generated its own caches and
     // lookups).
@@ -2348,51 +2331,25 @@ class _ClassTree<T> extends RecursiveElementVisitor2<T> {
           : 'false';
       var isFinal = field.isFinal ? 'true' : 'false';
 
-      var index = fieldIndexes[name]!;
-      // `_buildSwitches` can call this twice for a name (names differing
-      // only in case): one case each.
-      if (casesWritten.add(name)) {
-        getterCases.write('      $index => __o.$name,\n');
-        if (field.allowSetter) {
-          // `fullType` is the setter's type (see `typeNameAsNullableCode`).
-          setterCases.write(
-            '      case $index: __o.$name = __v as $fullType;\n',
-          );
-        }
-      }
-      var setter = field.allowSetter ? _fieldsValueSetterName : 'null';
+      // A typed getter and setter that capture nothing
+      // (`FieldReflection.direct`, since 2.15.0), instead of four closures
+      // capturing the object. Their parameter types come from
+      // `FieldReflection<C, V>`; they name no type, so no import prefix can
+      // be shadowed by `o`.
+      var getter = '(o) => o.$name';
+      var setter = field.allowSetter ? '(o, v) => o.$name = v' : 'null';
 
       var annotations = field.annotationsAsListCode;
 
-      return "FieldReflection<$className,$fullType>.indexed(this, $declaringType, "
+      return "FieldReflection<$className,$fullType>.direct(this, $declaringType, "
           "$typeCode, '$name', $nullable, "
-          "$index, $_fieldsValueGetterName, $setter, "
+          "$getter, $setter, "
           "obj, $isFinal, "
           "${annotations != 'null' ? '$annotations, ' : ''} "
           ")";
     });
 
     str.write('  }\n\n');
-
-    // The parameters are `__`-prefixed: a plain `o` would shadow an import
-    // prefix `o` used by a type in the setter's casts (`__v as o.Base`).
-    str.write(
-      '  static Object? $_fieldsValueGetterName($className __o, int __i) =>\n'
-      '    switch (__i) {\n'
-      '$getterCases'
-      '      _ => null,\n'
-      '    };\n\n',
-    );
-
-    if (setterCases.isNotEmpty) {
-      str.write(
-        '  static void $_fieldsValueSetterName($className __o, int __i, Object? __v) {\n'
-        '    switch (__i) {\n'
-        '$setterCases'
-        '    }\n'
-        '  }\n\n',
-      );
-    }
 
     str.write('  @override\n');
     str.write(

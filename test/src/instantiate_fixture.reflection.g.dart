@@ -526,149 +526,103 @@ class TestAccountWithReflection$reflection
 
     switch (lc) {
       case 'id':
-        return FieldReflection<TestAccountWithReflection, int?>.indexed(
+        return FieldReflection<TestAccountWithReflection, int?>.direct(
           this,
           TestAccountWithReflection,
           __TR.tInt,
           'id',
           true,
-          0,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.id,
+          (o, v) => o.id = v,
           obj,
           false,
         );
       case 'name':
-        return FieldReflection<TestAccountWithReflection, String>.indexed(
+        return FieldReflection<TestAccountWithReflection, String>.direct(
           this,
           TestAccountWithReflection,
           __TR.tString,
           'name',
           false,
-          1,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.name,
+          (o, v) => o.name = v,
           obj,
           false,
         );
       case 'email':
-        return FieldReflection<TestAccountWithReflection, String>.indexed(
+        return FieldReflection<TestAccountWithReflection, String>.direct(
           this,
           TestAccountWithReflection,
           __TR.tString,
           'email',
           false,
-          2,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.email,
+          (o, v) => o.email = v,
           obj,
           false,
         );
       case 'phone':
-        return FieldReflection<TestAccountWithReflection, String?>.indexed(
+        return FieldReflection<TestAccountWithReflection, String?>.direct(
           this,
           TestAccountWithReflection,
           __TR.tString,
           'phone',
           true,
-          3,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.phone,
+          (o, v) => o.phone = v,
           obj,
           false,
         );
       case 'age':
-        return FieldReflection<TestAccountWithReflection, int>.indexed(
+        return FieldReflection<TestAccountWithReflection, int>.direct(
           this,
           TestAccountWithReflection,
           __TR.tInt,
           'age',
           false,
-          4,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.age,
+          (o, v) => o.age = v,
           obj,
           false,
         );
       case 'score':
-        return FieldReflection<TestAccountWithReflection, double>.indexed(
+        return FieldReflection<TestAccountWithReflection, double>.direct(
           this,
           TestAccountWithReflection,
           __TR.tDouble,
           'score',
           false,
-          5,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.score,
+          (o, v) => o.score = v,
           obj,
           false,
         );
       case 'active':
-        return FieldReflection<TestAccountWithReflection, bool>.indexed(
+        return FieldReflection<TestAccountWithReflection, bool>.direct(
           this,
           TestAccountWithReflection,
           __TR.tBool,
           'active',
           false,
-          6,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.active,
+          (o, v) => o.active = v,
           obj,
           false,
         );
       case 'createdat':
-        return FieldReflection<TestAccountWithReflection, DateTime?>.indexed(
+        return FieldReflection<TestAccountWithReflection, DateTime?>.direct(
           this,
           TestAccountWithReflection,
           const __TR<DateTime>(DateTime),
           'createdAt',
           true,
-          7,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.createdAt,
+          (o, v) => o.createdAt = v,
           obj,
           false,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestAccountWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.id,
-        1 => __o.name,
-        2 => __o.email,
-        3 => __o.phone,
-        4 => __o.age,
-        5 => __o.score,
-        6 => __o.active,
-        7 => __o.createdAt,
-        _ => null,
-      };
-
-  static void _setFieldValue(
-    TestAccountWithReflection __o,
-    int __i,
-    Object? __v,
-  ) {
-    switch (__i) {
-      case 0:
-        __o.id = __v as int?;
-      case 1:
-        __o.name = __v as String;
-      case 2:
-        __o.email = __v as String;
-      case 3:
-        __o.phone = __v as String?;
-      case 4:
-        __o.age = __v as int;
-      case 5:
-        __o.score = __v as double;
-      case 6:
-        __o.active = __v as bool;
-      case 7:
-        __o.createdAt = __v as DateTime?;
     }
   }
 
@@ -927,27 +881,25 @@ class TestCtorKindsWithReflection$reflection
 
     switch (lc) {
       case 'kind':
-        return FieldReflection<TestCtorKindsWithReflection, String>.indexed(
+        return FieldReflection<TestCtorKindsWithReflection, String>.direct(
           this,
           TestCtorKindsWithReflection,
           __TR.tString,
           'kind',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.kind,
           null,
           obj,
           true,
         );
       case 'n':
-        return FieldReflection<TestCtorKindsWithReflection, int>.indexed(
+        return FieldReflection<TestCtorKindsWithReflection, int>.direct(
           this,
           TestCtorKindsWithReflection,
           __TR.tInt,
           'n',
           false,
-          1,
-          _getFieldValue,
+          (o) => o.n,
           null,
           obj,
           true,
@@ -956,13 +908,6 @@ class TestCtorKindsWithReflection$reflection
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestCtorKindsWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.kind,
-        1 => __o.n,
-        _ => null,
-      };
 
   @override
   Map<String, dynamic> getFieldsValues(
@@ -1218,30 +1163,25 @@ class TestDefaultsWithReflection$reflection
 
     switch (lc) {
       case 'score':
-        return FieldReflection<TestDefaultsWithReflection, double>.indexed(
+        return FieldReflection<TestDefaultsWithReflection, double>.direct(
           this,
           TestDefaultsWithReflection,
           __TR.tDouble,
           'score',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.score,
           null,
           obj,
           true,
         );
       case 'tags':
-        return FieldReflection<
-          TestDefaultsWithReflection,
-          List<String>
-        >.indexed(
+        return FieldReflection<TestDefaultsWithReflection, List<String>>.direct(
           this,
           TestDefaultsWithReflection,
           __TR.tListString,
           'tags',
           false,
-          1,
-          _getFieldValue,
+          (o) => o.tags,
           null,
           obj,
           true,
@@ -1250,27 +1190,25 @@ class TestDefaultsWithReflection$reflection
         return FieldReflection<
           TestDefaultsWithReflection,
           Map<String, int>
-        >.indexed(
+        >.direct(
           this,
           TestDefaultsWithReflection,
           const __TR<Map<String, int>>(Map, <__TR>[__TR.tString, __TR.tInt]),
           'counts',
           false,
-          2,
-          _getFieldValue,
+          (o) => o.counts,
           null,
           obj,
           true,
         );
       case 'check':
-        return FieldReflection<TestDefaultsWithReflection, TestCheck?>.indexed(
+        return FieldReflection<TestDefaultsWithReflection, TestCheck?>.direct(
           this,
           TestDefaultsWithReflection,
           const __TR<TestCheck>(TestCheck),
           'check',
           true,
-          3,
-          _getFieldValue,
+          (o) => o.check,
           null,
           obj,
           true,
@@ -1279,15 +1217,6 @@ class TestDefaultsWithReflection$reflection
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestDefaultsWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.score,
-        1 => __o.tags,
-        2 => __o.counts,
-        3 => __o.check,
-        _ => null,
-      };
 
   @override
   Map<String, dynamic> getFieldsValues(
@@ -1548,14 +1477,13 @@ class TestEdgeDefaultsWithReflection$reflection
         return FieldReflection<
           TestEdgeDefaultsWithReflection,
           int Function(int)
-        >.indexed(
+        >.direct(
           this,
           TestEdgeDefaultsWithReflection,
           __TR.tFunction,
           'mapper',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.mapper,
           null,
           obj,
           true,
@@ -1564,53 +1492,49 @@ class TestEdgeDefaultsWithReflection$reflection
         return FieldReflection<
           TestEdgeDefaultsWithReflection,
           int Function(int)
-        >.indexed(
+        >.direct(
           this,
           TestEdgeDefaultsWithReflection,
           __TR.tFunction,
           'mapper2',
           false,
-          1,
-          _getFieldValue,
+          (o) => o.mapper2,
           null,
           obj,
           true,
         );
       case 'neg':
-        return FieldReflection<TestEdgeDefaultsWithReflection, int>.indexed(
+        return FieldReflection<TestEdgeDefaultsWithReflection, int>.direct(
           this,
           TestEdgeDefaultsWithReflection,
           __TR.tInt,
           'neg',
           false,
-          2,
-          _getFieldValue,
+          (o) => o.neg,
           null,
           obj,
           true,
         );
       case 'negd':
-        return FieldReflection<TestEdgeDefaultsWithReflection, double>.indexed(
+        return FieldReflection<TestEdgeDefaultsWithReflection, double>.direct(
           this,
           TestEdgeDefaultsWithReflection,
           __TR.tDouble,
           'negD',
           false,
-          3,
-          _getFieldValue,
+          (o) => o.negD,
           null,
           obj,
           true,
         );
       case 'text':
-        return FieldReflection<TestEdgeDefaultsWithReflection, String>.indexed(
+        return FieldReflection<TestEdgeDefaultsWithReflection, String>.direct(
           this,
           TestEdgeDefaultsWithReflection,
           __TR.tString,
           'text',
           false,
-          4,
-          _getFieldValue,
+          (o) => o.text,
           null,
           obj,
           true,
@@ -1619,14 +1543,13 @@ class TestEdgeDefaultsWithReflection$reflection
         return FieldReflection<
           TestEdgeDefaultsWithReflection,
           List<TestLevel>
-        >.indexed(
+        >.direct(
           this,
           TestEdgeDefaultsWithReflection,
           const __TR<List<TestLevel>>(List, <__TR>[__TR<TestLevel>(TestLevel)]),
           'levels',
           false,
-          5,
-          _getFieldValue,
+          (o) => o.levels,
           null,
           obj,
           true,
@@ -1635,7 +1558,7 @@ class TestEdgeDefaultsWithReflection$reflection
         return FieldReflection<
           TestEdgeDefaultsWithReflection,
           Map<TestLevel, List<String>>
-        >.indexed(
+        >.direct(
           this,
           TestEdgeDefaultsWithReflection,
           const __TR<Map<TestLevel, List<String>>>(Map, <__TR>[
@@ -1644,8 +1567,7 @@ class TestEdgeDefaultsWithReflection$reflection
           ]),
           'byLevel',
           false,
-          6,
-          _getFieldValue,
+          (o) => o.byLevel,
           null,
           obj,
           true,
@@ -1654,14 +1576,13 @@ class TestEdgeDefaultsWithReflection$reflection
         return FieldReflection<
           TestEdgeDefaultsWithReflection,
           TestRef<int>
-        >.indexed(
+        >.direct(
           this,
           TestEdgeDefaultsWithReflection,
           const __TR<TestRef<int>>(TestRef, <__TR>[__TR.tInt]),
           'ref',
           false,
-          7,
-          _getFieldValue,
+          (o) => o.ref,
           null,
           obj,
           true,
@@ -1670,19 +1591,6 @@ class TestEdgeDefaultsWithReflection$reflection
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestEdgeDefaultsWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.mapper,
-        1 => __o.mapper2,
-        2 => __o.neg,
-        3 => __o.negD,
-        4 => __o.text,
-        5 => __o.levels,
-        6 => __o.byLevel,
-        7 => __o.ref,
-        _ => null,
-      };
 
   @override
   Map<String, dynamic> getFieldsValues(
@@ -1924,14 +1832,13 @@ class TestGenericBoxWithReflection$reflection
         return FieldReflection<
           TestGenericBoxWithReflection,
           List<dynamic>
-        >.indexed(
+        >.direct(
           this,
           TestGenericBoxWithReflection,
           __TR.tListDynamic,
           'items',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.items,
           null,
           obj,
           true,
@@ -1940,27 +1847,25 @@ class TestGenericBoxWithReflection$reflection
         return FieldReflection<
           TestGenericBoxWithReflection,
           dynamic Function()?
-        >.indexed(
+        >.direct(
           this,
           TestGenericBoxWithReflection,
           __TR.tFunction,
           'factory',
           true,
-          1,
-          _getFieldValue,
+          (o) => o.factory,
           null,
           obj,
           true,
         );
       case 'name':
-        return FieldReflection<TestGenericBoxWithReflection, String>.indexed(
+        return FieldReflection<TestGenericBoxWithReflection, String>.direct(
           this,
           TestGenericBoxWithReflection,
           __TR.tString,
           'name',
           false,
-          2,
-          _getFieldValue,
+          (o) => o.name,
           null,
           obj,
           true,
@@ -1969,14 +1874,6 @@ class TestGenericBoxWithReflection$reflection
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestGenericBoxWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.items,
-        1 => __o.factory,
-        2 => __o.name,
-        _ => null,
-      };
 
   @override
   Map<String, dynamic> getFieldsValues(
@@ -2155,14 +2052,13 @@ class TestIntBoxWithReflection$reflection
 
     switch (lc) {
       case 'items':
-        return FieldReflection<TestIntBoxWithReflection, List<int>>.indexed(
+        return FieldReflection<TestIntBoxWithReflection, List<int>>.direct(
           this,
           TestGenericBoxWithReflection,
           __TR.tListInt,
           'items',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.items,
           null,
           obj,
           true,
@@ -2171,27 +2067,25 @@ class TestIntBoxWithReflection$reflection
         return FieldReflection<
           TestIntBoxWithReflection,
           int Function()?
-        >.indexed(
+        >.direct(
           this,
           TestGenericBoxWithReflection,
           __TR.tFunction,
           'factory',
           true,
-          1,
-          _getFieldValue,
+          (o) => o.factory,
           null,
           obj,
           true,
         );
       case 'name':
-        return FieldReflection<TestIntBoxWithReflection, String>.indexed(
+        return FieldReflection<TestIntBoxWithReflection, String>.direct(
           this,
           TestGenericBoxWithReflection,
           __TR.tString,
           'name',
           false,
-          2,
-          _getFieldValue,
+          (o) => o.name,
           null,
           obj,
           true,
@@ -2200,14 +2094,6 @@ class TestIntBoxWithReflection$reflection
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestIntBoxWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.items,
-        1 => __o.factory,
-        2 => __o.name,
-        _ => null,
-      };
 
   @override
   Map<String, dynamic> getFieldsValues(
@@ -2411,40 +2297,37 @@ class TestJsonCtorWithReflection$reflection
 
     switch (lc) {
       case 'name':
-        return FieldReflection<TestJsonCtorWithReflection, String>.indexed(
+        return FieldReflection<TestJsonCtorWithReflection, String>.direct(
           this,
           TestJsonCtorWithReflection,
           __TR.tString,
           'name',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.name,
           null,
           obj,
           true,
         );
       case 'qty':
-        return FieldReflection<TestJsonCtorWithReflection, int>.indexed(
+        return FieldReflection<TestJsonCtorWithReflection, int>.direct(
           this,
           TestJsonCtorWithReflection,
           __TR.tInt,
           'qty',
           false,
-          1,
-          _getFieldValue,
+          (o) => o.qty,
           null,
           obj,
           true,
         );
       case 'note':
-        return FieldReflection<TestJsonCtorWithReflection, String?>.indexed(
+        return FieldReflection<TestJsonCtorWithReflection, String?>.direct(
           this,
           TestJsonCtorWithReflection,
           __TR.tString,
           'note',
           true,
-          2,
-          _getFieldValue,
+          (o) => o.note,
           null,
           obj,
           true,
@@ -2453,14 +2336,6 @@ class TestJsonCtorWithReflection$reflection
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestJsonCtorWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.name,
-        1 => __o.qty,
-        2 => __o.note,
-        _ => null,
-      };
 
   @override
   Map<String, dynamic> getFieldsValues(
@@ -2679,149 +2554,103 @@ class TestMemberWithReflection$reflection
 
     switch (lc) {
       case 'id':
-        return FieldReflection<TestMemberWithReflection, int?>.indexed(
+        return FieldReflection<TestMemberWithReflection, int?>.direct(
           this,
           TestMemberWithReflection,
           __TR.tInt,
           'id',
           true,
-          0,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.id,
+          (o, v) => o.id = v,
           obj,
           false,
         );
       case 'name':
-        return FieldReflection<TestMemberWithReflection, String>.indexed(
+        return FieldReflection<TestMemberWithReflection, String>.direct(
           this,
           TestMemberWithReflection,
           __TR.tString,
           'name',
           false,
-          1,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.name,
+          (o, v) => o.name = v,
           obj,
           false,
         );
       case 'email':
-        return FieldReflection<TestMemberWithReflection, String>.indexed(
+        return FieldReflection<TestMemberWithReflection, String>.direct(
           this,
           TestMemberWithReflection,
           __TR.tString,
           'email',
           false,
-          2,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.email,
+          (o, v) => o.email = v,
           obj,
           false,
         );
       case 'passwordhash':
-        return FieldReflection<TestMemberWithReflection, String>.indexed(
+        return FieldReflection<TestMemberWithReflection, String>.direct(
           this,
           TestMemberWithReflection,
           __TR.tString,
           'passwordHash',
           false,
-          3,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.passwordHash,
+          (o, v) => o.passwordHash = v,
           obj,
           false,
         );
       case 'age':
-        return FieldReflection<TestMemberWithReflection, int>.indexed(
+        return FieldReflection<TestMemberWithReflection, int>.direct(
           this,
           TestMemberWithReflection,
           __TR.tInt,
           'age',
           false,
-          4,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.age,
+          (o, v) => o.age = v,
           obj,
           false,
         );
       case 'score':
-        return FieldReflection<TestMemberWithReflection, double>.indexed(
+        return FieldReflection<TestMemberWithReflection, double>.direct(
           this,
           TestMemberWithReflection,
           __TR.tDouble,
           'score',
           false,
-          5,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.score,
+          (o, v) => o.score = v,
           obj,
           false,
         );
       case 'active':
-        return FieldReflection<TestMemberWithReflection, bool>.indexed(
+        return FieldReflection<TestMemberWithReflection, bool>.direct(
           this,
           TestMemberWithReflection,
           __TR.tBool,
           'active',
           false,
-          6,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.active,
+          (o, v) => o.active = v,
           obj,
           false,
         );
       case 'createdat':
-        return FieldReflection<TestMemberWithReflection, DateTime?>.indexed(
+        return FieldReflection<TestMemberWithReflection, DateTime?>.direct(
           this,
           TestMemberWithReflection,
           const __TR<DateTime>(DateTime),
           'createdAt',
           true,
-          7,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.createdAt,
+          (o, v) => o.createdAt = v,
           obj,
           false,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestMemberWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.id,
-        1 => __o.name,
-        2 => __o.email,
-        3 => __o.passwordHash,
-        4 => __o.age,
-        5 => __o.score,
-        6 => __o.active,
-        7 => __o.createdAt,
-        _ => null,
-      };
-
-  static void _setFieldValue(
-    TestMemberWithReflection __o,
-    int __i,
-    Object? __v,
-  ) {
-    switch (__i) {
-      case 0:
-        __o.id = __v as int?;
-      case 1:
-        __o.name = __v as String;
-      case 2:
-        __o.email = __v as String;
-      case 3:
-        __o.passwordHash = __v as String;
-      case 4:
-        __o.age = __v as int;
-      case 5:
-        __o.score = __v as double;
-      case 6:
-        __o.active = __v as bool;
-      case 7:
-        __o.createdAt = __v as DateTime?;
     }
   }
 
@@ -3060,17 +2889,13 @@ class TestMoreDefaultsWithReflection$reflection
 
     switch (lc) {
       case 'ids':
-        return FieldReflection<
-          TestMoreDefaultsWithReflection,
-          Set<int>
-        >.indexed(
+        return FieldReflection<TestMoreDefaultsWithReflection, Set<int>>.direct(
           this,
           TestMoreDefaultsWithReflection,
           __TR.tSetInt,
           'ids',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.ids,
           null,
           obj,
           true,
@@ -3079,7 +2904,7 @@ class TestMoreDefaultsWithReflection$reflection
         return FieldReflection<
           TestMoreDefaultsWithReflection,
           Map<String, List<int>>
-        >.indexed(
+        >.direct(
           this,
           TestMoreDefaultsWithReflection,
           const __TR<Map<String, List<int>>>(Map, <__TR>[
@@ -3088,24 +2913,19 @@ class TestMoreDefaultsWithReflection$reflection
           ]),
           'groups',
           false,
-          1,
-          _getFieldValue,
+          (o) => o.groups,
           null,
           obj,
           true,
         );
       case 'timeout':
-        return FieldReflection<
-          TestMoreDefaultsWithReflection,
-          Duration
-        >.indexed(
+        return FieldReflection<TestMoreDefaultsWithReflection, Duration>.direct(
           this,
           TestMoreDefaultsWithReflection,
           const __TR<Duration>(Duration),
           'timeout',
           false,
-          2,
-          _getFieldValue,
+          (o) => o.timeout,
           null,
           obj,
           true,
@@ -3114,40 +2934,37 @@ class TestMoreDefaultsWithReflection$reflection
         return FieldReflection<
           TestMoreDefaultsWithReflection,
           TestLevel
-        >.indexed(
+        >.direct(
           this,
           TestMoreDefaultsWithReflection,
           const __TR<TestLevel>(TestLevel),
           'level',
           false,
-          3,
-          _getFieldValue,
+          (o) => o.level,
           null,
           obj,
           true,
         );
       case 'limit':
-        return FieldReflection<TestMoreDefaultsWithReflection, int>.indexed(
+        return FieldReflection<TestMoreDefaultsWithReflection, int>.direct(
           this,
           TestMoreDefaultsWithReflection,
           __TR.tInt,
           'limit',
           false,
-          4,
-          _getFieldValue,
+          (o) => o.limit,
           null,
           obj,
           true,
         );
       case 'label':
-        return FieldReflection<TestMoreDefaultsWithReflection, String?>.indexed(
+        return FieldReflection<TestMoreDefaultsWithReflection, String?>.direct(
           this,
           TestMoreDefaultsWithReflection,
           __TR.tString,
           'label',
           true,
-          5,
-          _getFieldValue,
+          (o) => o.label,
           null,
           obj,
           true,
@@ -3156,17 +2973,6 @@ class TestMoreDefaultsWithReflection$reflection
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestMoreDefaultsWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.ids,
-        1 => __o.groups,
-        2 => __o.timeout,
-        3 => __o.level,
-        4 => __o.limit,
-        5 => __o.label,
-        _ => null,
-      };
 
   @override
   Map<String, dynamic> getFieldsValues(
@@ -3401,27 +3207,25 @@ class TestMultiCtorWithReflection$reflection
 
     switch (lc) {
       case 'value':
-        return FieldReflection<TestMultiCtorWithReflection, Object>.indexed(
+        return FieldReflection<TestMultiCtorWithReflection, Object>.direct(
           this,
           TestMultiCtorWithReflection,
           __TR.tObject,
           'value',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.value,
           null,
           obj,
           true,
         );
       case 'kind':
-        return FieldReflection<TestMultiCtorWithReflection, String>.indexed(
+        return FieldReflection<TestMultiCtorWithReflection, String>.direct(
           this,
           TestMultiCtorWithReflection,
           __TR.tString,
           'kind',
           false,
-          1,
-          _getFieldValue,
+          (o) => o.kind,
           null,
           obj,
           true,
@@ -3430,13 +3234,6 @@ class TestMultiCtorWithReflection$reflection
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestMultiCtorWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.value,
-        1 => __o.kind,
-        _ => null,
-      };
 
   @override
   Map<String, dynamic> getFieldsValues(
@@ -3623,40 +3420,37 @@ class TestOptPositionalWithReflection$reflection
 
     switch (lc) {
       case 'a':
-        return FieldReflection<TestOptPositionalWithReflection, String>.indexed(
+        return FieldReflection<TestOptPositionalWithReflection, String>.direct(
           this,
           TestOptPositionalWithReflection,
           __TR.tString,
           'a',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.a,
           null,
           obj,
           true,
         );
       case 'b':
-        return FieldReflection<TestOptPositionalWithReflection, String>.indexed(
+        return FieldReflection<TestOptPositionalWithReflection, String>.direct(
           this,
           TestOptPositionalWithReflection,
           __TR.tString,
           'b',
           false,
-          1,
-          _getFieldValue,
+          (o) => o.b,
           null,
           obj,
           true,
         );
       case 'c':
-        return FieldReflection<TestOptPositionalWithReflection, int?>.indexed(
+        return FieldReflection<TestOptPositionalWithReflection, int?>.direct(
           this,
           TestOptPositionalWithReflection,
           __TR.tInt,
           'c',
           true,
-          2,
-          _getFieldValue,
+          (o) => o.c,
           null,
           obj,
           true,
@@ -3665,14 +3459,6 @@ class TestOptPositionalWithReflection$reflection
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestOptPositionalWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.a,
-        1 => __o.b,
-        2 => __o.c,
-        _ => null,
-      };
 
   @override
   Map<String, dynamic> getFieldsValues(
@@ -3901,14 +3687,13 @@ class TestOrderWithReflection$reflection
 
     switch (lc) {
       case 'id':
-        return FieldReflection<TestOrderWithReflection, int?>.indexed(
+        return FieldReflection<TestOrderWithReflection, int?>.direct(
           this,
           TestOrderWithReflection,
           __TR.tInt,
           'id',
           true,
-          0,
-          _getFieldValue,
+          (o) => o.id,
           null,
           obj,
           true,
@@ -3917,7 +3702,7 @@ class TestOrderWithReflection$reflection
         return FieldReflection<
           TestOrderWithReflection,
           TestRef<TestAccountWithReflection>
-        >.indexed(
+        >.direct(
           this,
           TestOrderWithReflection,
           const __TR<TestRef<TestAccountWithReflection>>(TestRef, <__TR>[
@@ -3925,8 +3710,7 @@ class TestOrderWithReflection$reflection
           ]),
           'account',
           false,
-          1,
-          _getFieldValue,
+          (o) => o.account,
           null,
           obj,
           true,
@@ -3935,7 +3719,7 @@ class TestOrderWithReflection$reflection
         return FieldReflection<
           TestOrderWithReflection,
           List<TestAccountWithReflection>?
-        >.indexed(
+        >.direct(
           this,
           TestOrderWithReflection,
           const __TR<List<TestAccountWithReflection>>(List, <__TR>[
@@ -3943,8 +3727,7 @@ class TestOrderWithReflection$reflection
           ]),
           'items',
           true,
-          2,
-          _getFieldValue,
+          (o) => o.items,
           null,
           obj,
           true,
@@ -3953,14 +3736,13 @@ class TestOrderWithReflection$reflection
         return FieldReflection<
           TestOrderWithReflection,
           Map<String, dynamic>?
-        >.indexed(
+        >.direct(
           this,
           TestOrderWithReflection,
           __TR.tMapStringDynamic,
           'extra',
           true,
-          3,
-          _getFieldValue,
+          (o) => o.extra,
           null,
           obj,
           true,
@@ -3969,27 +3751,25 @@ class TestOrderWithReflection$reflection
         return FieldReflection<
           TestOrderWithReflection,
           Map<String, dynamic>?
-        >.indexed(
+        >.direct(
           this,
           TestOrderWithReflection,
           __TR.tMapStringDynamic,
           'meta',
           true,
-          4,
-          _getFieldValue,
+          (o) => o.meta,
           null,
           obj,
           true,
         );
       case 'notes':
-        return FieldReflection<TestOrderWithReflection, List<String?>>.indexed(
+        return FieldReflection<TestOrderWithReflection, List<String?>>.direct(
           this,
           TestOrderWithReflection,
           __TR.tListString,
           'notes',
           false,
-          5,
-          _getFieldValue,
+          (o) => o.notes,
           null,
           obj,
           true,
@@ -3998,66 +3778,61 @@ class TestOrderWithReflection$reflection
         return FieldReflection<
           TestOrderWithReflection,
           List<List<int>>?
-        >.indexed(
+        >.direct(
           this,
           TestOrderWithReflection,
           const __TR<List<List<int>>>(List, <__TR>[__TR.tListInt]),
           'matrix',
           true,
-          6,
-          _getFieldValue,
+          (o) => o.matrix,
           null,
           obj,
           true,
         );
       case 'level':
-        return FieldReflection<TestOrderWithReflection, TestLevel?>.indexed(
+        return FieldReflection<TestOrderWithReflection, TestLevel?>.direct(
           this,
           TestOrderWithReflection,
           const __TR<TestLevel>(TestLevel),
           'level',
           true,
-          7,
-          _getFieldValue,
+          (o) => o.level,
           null,
           obj,
           true,
         );
       case 'date':
-        return FieldReflection<TestOrderWithReflection, DateTime?>.indexed(
+        return FieldReflection<TestOrderWithReflection, DateTime?>.direct(
           this,
           TestOrderWithReflection,
           const __TR<DateTime>(DateTime),
           'date',
           true,
-          8,
-          _getFieldValue,
+          (o) => o.date,
           null,
           obj,
           true,
         );
       case 'any':
-        return FieldReflection<TestOrderWithReflection, Object?>.indexed(
+        return FieldReflection<TestOrderWithReflection, Object?>.direct(
           this,
           TestOrderWithReflection,
           __TR.tObject,
           'any',
           true,
-          9,
-          _getFieldValue,
+          (o) => o.any,
           null,
           obj,
           true,
         );
       case 'raw':
-        return FieldReflection<TestOrderWithReflection, dynamic>.indexed(
+        return FieldReflection<TestOrderWithReflection, dynamic>.direct(
           this,
           TestOrderWithReflection,
           __TR.tDynamic,
           'raw',
           false,
-          10,
-          _getFieldValue,
+          (o) => o.raw,
           null,
           obj,
           true,
@@ -4066,22 +3841,6 @@ class TestOrderWithReflection$reflection
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestOrderWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.id,
-        1 => __o.account,
-        2 => __o.items,
-        3 => __o.extra,
-        4 => __o.meta,
-        5 => __o.notes,
-        6 => __o.matrix,
-        7 => __o.level,
-        8 => __o.date,
-        9 => __o.any,
-        10 => __o.raw,
-        _ => null,
-      };
 
   @override
   Map<String, dynamic> getFieldsValues(
@@ -4267,14 +4026,13 @@ class TestRecordWithReflection$reflection
 
     switch (lc) {
       case 'pair':
-        return FieldReflection<TestRecordWithReflection, (int, String)>.indexed(
+        return FieldReflection<TestRecordWithReflection, (int, String)>.direct(
           this,
           TestRecordWithReflection,
           const __TR<__RCD1>(__RCD1),
           'pair',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.pair,
           null,
           obj,
           true,
@@ -4283,14 +4041,13 @@ class TestRecordWithReflection$reflection
         return FieldReflection<
           TestRecordWithReflection,
           ({int x, int y})?
-        >.indexed(
+        >.direct(
           this,
           TestRecordWithReflection,
           const __TR<__RCD2>(__RCD2),
           'point',
           true,
-          1,
-          _getFieldValue,
+          (o) => o.point,
           null,
           obj,
           true,
@@ -4299,13 +4056,6 @@ class TestRecordWithReflection$reflection
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestRecordWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.pair,
-        1 => __o.point,
-        _ => null,
-      };
 
   @override
   Map<String, dynamic> getFieldsValues(
@@ -4491,30 +4241,25 @@ class TestRequiredNamedWithReflection$reflection
 
     switch (lc) {
       case 'a':
-        return FieldReflection<TestRequiredNamedWithReflection, String>.indexed(
+        return FieldReflection<TestRequiredNamedWithReflection, String>.direct(
           this,
           TestRequiredNamedWithReflection,
           __TR.tString,
           'a',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.a,
           null,
           obj,
           true,
         );
       case 'b':
-        return FieldReflection<
-          TestRequiredNamedWithReflection,
-          String?
-        >.indexed(
+        return FieldReflection<TestRequiredNamedWithReflection, String?>.direct(
           this,
           TestRequiredNamedWithReflection,
           __TR.tString,
           'b',
           true,
-          1,
-          _getFieldValue,
+          (o) => o.b,
           null,
           obj,
           true,
@@ -4523,13 +4268,6 @@ class TestRequiredNamedWithReflection$reflection
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestRequiredNamedWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.a,
-        1 => __o.b,
-        _ => null,
-      };
 
   @override
   Map<String, dynamic> getFieldsValues(
@@ -4707,83 +4445,55 @@ class TestSettersWithReflection$reflection
 
     switch (lc) {
       case 'code':
-        return FieldReflection<TestSettersWithReflection, String>.indexed(
+        return FieldReflection<TestSettersWithReflection, String>.direct(
           this,
           TestSettersWithReflection,
           __TR.tString,
           'code',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.code,
           null,
           obj,
           true,
         );
       case 'phone':
-        return FieldReflection<TestSettersWithReflection, String?>.indexed(
+        return FieldReflection<TestSettersWithReflection, String?>.direct(
           this,
           TestSettersWithReflection,
           __TR.tString,
           'phone',
           true,
-          1,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.phone,
+          (o, v) => o.phone = v,
           obj,
           false,
         );
       case 'count':
-        return FieldReflection<TestSettersWithReflection, int>.indexed(
+        return FieldReflection<TestSettersWithReflection, int>.direct(
           this,
           TestSettersWithReflection,
           __TR.tInt,
           'count',
           false,
-          2,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.count,
+          (o, v) => o.count = v,
           obj,
           false,
         );
       case 'tags':
-        return FieldReflection<TestSettersWithReflection, List<String>>.indexed(
+        return FieldReflection<TestSettersWithReflection, List<String>>.direct(
           this,
           TestSettersWithReflection,
           __TR.tListString,
           'tags',
           false,
-          3,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.tags,
+          (o, v) => o.tags = v,
           obj,
           false,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestSettersWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.code,
-        1 => __o.phone,
-        2 => __o.count,
-        3 => __o.tags,
-        _ => null,
-      };
-
-  static void _setFieldValue(
-    TestSettersWithReflection __o,
-    int __i,
-    Object? __v,
-  ) {
-    switch (__i) {
-      case 1:
-        __o.phone = __v as String?;
-      case 2:
-        __o.count = __v as int;
-      case 3:
-        __o.tags = __v as List<String>;
     }
   }
 
@@ -4972,27 +4682,25 @@ class TestSuperParamsWithReflection$reflection
 
     switch (lc) {
       case 'x':
-        return FieldReflection<TestSuperParamsWithReflection, int>.indexed(
+        return FieldReflection<TestSuperParamsWithReflection, int>.direct(
           this,
           TestBaseWithDefault,
           __TR.tInt,
           'x',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.x,
           null,
           obj,
           true,
         );
       case 'y':
-        return FieldReflection<TestSuperParamsWithReflection, String>.indexed(
+        return FieldReflection<TestSuperParamsWithReflection, String>.direct(
           this,
           TestBaseWithDefault,
           __TR.tString,
           'y',
           false,
-          1,
-          _getFieldValue,
+          (o) => o.y,
           null,
           obj,
           true,
@@ -5001,13 +4709,6 @@ class TestSuperParamsWithReflection$reflection
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestSuperParamsWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.x,
-        1 => __o.y,
-        _ => null,
-      };
 
   @override
   Map<String, dynamic> getFieldsValues(
@@ -5182,14 +4883,13 @@ class TestThrowingWithReflection$reflection
 
     switch (lc) {
       case 'a':
-        return FieldReflection<TestThrowingWithReflection, String>.indexed(
+        return FieldReflection<TestThrowingWithReflection, String>.direct(
           this,
           TestThrowingWithReflection,
           __TR.tString,
           'a',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.a,
           null,
           obj,
           true,
@@ -5198,12 +4898,6 @@ class TestThrowingWithReflection$reflection
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestThrowingWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.a,
-        _ => null,
-      };
 
   @override
   Map<String, dynamic> getFieldsValues(
@@ -5447,144 +5141,133 @@ class TestWideWithReflection$reflection
 
     switch (lc) {
       case 'a':
-        return FieldReflection<TestWideWithReflection, String>.indexed(
+        return FieldReflection<TestWideWithReflection, String>.direct(
           this,
           TestWideWithReflection,
           __TR.tString,
           'a',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.a,
           null,
           obj,
           true,
         );
       case 'b':
-        return FieldReflection<TestWideWithReflection, String>.indexed(
+        return FieldReflection<TestWideWithReflection, String>.direct(
           this,
           TestWideWithReflection,
           __TR.tString,
           'b',
           false,
-          1,
-          _getFieldValue,
+          (o) => o.b,
           null,
           obj,
           true,
         );
       case 'c':
-        return FieldReflection<TestWideWithReflection, String>.indexed(
+        return FieldReflection<TestWideWithReflection, String>.direct(
           this,
           TestWideWithReflection,
           __TR.tString,
           'c',
           false,
-          2,
-          _getFieldValue,
+          (o) => o.c,
           null,
           obj,
           true,
         );
       case 'zeta':
-        return FieldReflection<TestWideWithReflection, String>.indexed(
+        return FieldReflection<TestWideWithReflection, String>.direct(
           this,
           TestWideWithReflection,
           __TR.tString,
           'zeta',
           false,
-          3,
-          _getFieldValue,
+          (o) => o.zeta,
           null,
           obj,
           true,
         );
       case 'alpha':
-        return FieldReflection<TestWideWithReflection, String?>.indexed(
+        return FieldReflection<TestWideWithReflection, String?>.direct(
           this,
           TestWideWithReflection,
           __TR.tString,
           'alpha',
           true,
-          4,
-          _getFieldValue,
+          (o) => o.alpha,
           null,
           obj,
           true,
         );
       case 'mid':
-        return FieldReflection<TestWideWithReflection, String>.indexed(
+        return FieldReflection<TestWideWithReflection, String>.direct(
           this,
           TestWideWithReflection,
           __TR.tString,
           'mid',
           false,
-          5,
-          _getFieldValue,
+          (o) => o.mid,
           null,
           obj,
           true,
         );
       case 'beta':
-        return FieldReflection<TestWideWithReflection, String>.indexed(
+        return FieldReflection<TestWideWithReflection, String>.direct(
           this,
           TestWideWithReflection,
           __TR.tString,
           'beta',
           false,
-          6,
-          _getFieldValue,
+          (o) => o.beta,
           null,
           obj,
           true,
         );
       case 'omega':
-        return FieldReflection<TestWideWithReflection, String?>.indexed(
+        return FieldReflection<TestWideWithReflection, String?>.direct(
           this,
           TestWideWithReflection,
           __TR.tString,
           'omega',
           true,
-          7,
-          _getFieldValue,
+          (o) => o.omega,
           null,
           obj,
           true,
         );
       case 'n1':
-        return FieldReflection<TestWideWithReflection, int>.indexed(
+        return FieldReflection<TestWideWithReflection, int>.direct(
           this,
           TestWideWithReflection,
           __TR.tInt,
           'n1',
           false,
-          8,
-          _getFieldValue,
+          (o) => o.n1,
           null,
           obj,
           true,
         );
       case 'n2':
-        return FieldReflection<TestWideWithReflection, int>.indexed(
+        return FieldReflection<TestWideWithReflection, int>.direct(
           this,
           TestWideWithReflection,
           __TR.tInt,
           'n2',
           false,
-          9,
-          _getFieldValue,
+          (o) => o.n2,
           null,
           obj,
           true,
         );
       case 'n3':
-        return FieldReflection<TestWideWithReflection, int?>.indexed(
+        return FieldReflection<TestWideWithReflection, int?>.direct(
           this,
           TestWideWithReflection,
           __TR.tInt,
           'n3',
           true,
-          10,
-          _getFieldValue,
+          (o) => o.n3,
           null,
           obj,
           true,
@@ -5593,22 +5276,6 @@ class TestWideWithReflection$reflection
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestWideWithReflection __o, int __i) =>
-      switch (__i) {
-        0 => __o.a,
-        1 => __o.b,
-        2 => __o.c,
-        3 => __o.zeta,
-        4 => __o.alpha,
-        5 => __o.mid,
-        6 => __o.beta,
-        7 => __o.omega,
-        8 => __o.n1,
-        9 => __o.n2,
-        10 => __o.n3,
-        _ => null,
-      };
 
   @override
   Map<String, dynamic> getFieldsValues(

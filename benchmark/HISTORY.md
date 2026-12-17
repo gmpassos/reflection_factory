@@ -34,9 +34,9 @@ The 2.12.0 column is `ef2fef1`, 2.14.1 is `a7a729a` and 2.15.0 is `614f839`.
 § Dart 3.14.0, and runs of the same session (the columns before are Dart
 3.13.5), so 2.14.1 isn't compared with 2.12.0. The constructor and
 `fromJson` changes of 2.15.0 are within the runs' noise: alternated runs
-gave `fromJson` 4031–4409 ns (2.14.1) and 4129–4325 ns (2.15.0). Fields are
-set by a `switch` per class (see the 2.15.0 entry), so the setter cases are
-faster.
+gave `fromJson` 4031–4409 ns (2.14.1) and 4129–4325 ns (2.15.0). This
+2.15.0 column is the first design (a `switch` per class); the released one
+(typed getter/setter per field) is in the 2.15.0 AOT entry below.
 
 ‡ Compared with the same case without the options in 2.11.0, which doesn't
 have them.
@@ -73,6 +73,27 @@ regenerated (with `invoker`s).
   has no `invoker`, and measured about +3% (`user/list`) as is.
 
 ---
+
+### 2026-12-17 — Mac17,3 (Apple M5), AOT, 2.15.0 as released
+
+`dart compile exe` builds of 2.14.1 (`a7a729a`) and 2.15.0 (a typed getter
+and setter per field, `FieldReflection.direct`), 8 alternated pairs (3
+rounds × 0.5 s each), on a busy machine (load average 5–6): medians, and
+the median of the per-pair changes.
+
+| Case | 2.14.1 | 2.15.0 | change |
+|---|--:|--:|--:|
+| `account: constructor` | 768 | 754 | -3.5% |
+| `account: constructor (valuesResolved, exactKeys)` | 642 | 651 | +1.5% |
+| `account: fromJson` | 3044 | 3157 | +3.7% |
+| `member: create + setters` | 447 | 346 | -17.1% |
+| `member: create + setters (valuesResolved, exactKeys)` | 408 | 350 | -15.5% |
+
+The constructor and `fromJson` changes are within this run's noise (on a
+quiet machine, the first design's `fromJson` was unchanged in AOT). The
+first design (one `switch` per class, entries below) read fields ~3x slower
+(`get`, measured on `menu_ici_api`'s entities): each read cast its result
+to the field's type. The typed getter needs no cast.
 
 ### 2026-12-17 — Mac17,3 (Apple M5)
 

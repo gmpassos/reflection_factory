@@ -181,53 +181,31 @@ class TestSpecialAccountBoxGF$reflection
 
     switch (lc) {
       case 'value':
-        return FieldReflection<TestSpecialAccountBoxGF, dynamic>.indexed(
+        return FieldReflection<TestSpecialAccountBoxGF, dynamic>.direct(
           this,
           TestBoxGF,
           __TR.tDynamic,
           'value',
           true,
-          0,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.value,
+          (o, v) => o.value = v,
           obj,
           false,
         );
       case 'items':
-        return FieldReflection<TestSpecialAccountBoxGF, dynamic>.indexed(
+        return FieldReflection<TestSpecialAccountBoxGF, dynamic>.direct(
           this,
           TestBoxGF,
           __TR.tListDynamic,
           'items',
           false,
-          1,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.items,
+          (o, v) => o.items = v,
           obj,
           false,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestSpecialAccountBoxGF __o, int __i) =>
-      switch (__i) {
-        0 => __o.value,
-        1 => __o.items,
-        _ => null,
-      };
-
-  static void _setFieldValue(
-    TestSpecialAccountBoxGF __o,
-    int __i,
-    Object? __v,
-  ) {
-    switch (__i) {
-      case 0:
-        __o.value = __v as dynamic;
-      case 1:
-        __o.items = __v as dynamic;
     }
   }
 

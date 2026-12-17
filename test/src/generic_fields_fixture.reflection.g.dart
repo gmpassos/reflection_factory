@@ -266,15 +266,14 @@ class TestAccountBoxGF$reflection
         return FieldReflection<
           TestAccountBoxGF,
           TestAccountWithReflection?
-        >.indexed(
+        >.direct(
           this,
           TestBoxGF,
           const __TR<TestAccountWithReflection>(TestAccountWithReflection),
           'value',
           true,
-          0,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.value,
+          (o, v) => o.value = v,
           obj,
           false,
         );
@@ -282,7 +281,7 @@ class TestAccountBoxGF$reflection
         return FieldReflection<
           TestAccountBoxGF,
           List<TestAccountWithReflection>
-        >.indexed(
+        >.direct(
           this,
           TestBoxGF,
           const __TR<List<TestAccountWithReflection>>(List, <__TR>[
@@ -290,29 +289,13 @@ class TestAccountBoxGF$reflection
           ]),
           'items',
           false,
-          1,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.items,
+          (o, v) => o.items = v,
           obj,
           false,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestAccountBoxGF __o, int __i) => switch (__i) {
-    0 => __o.value,
-    1 => __o.items,
-    _ => null,
-  };
-
-  static void _setFieldValue(TestAccountBoxGF __o, int __i, Object? __v) {
-    switch (__i) {
-      case 0:
-        __o.value = __v as TestAccountWithReflection?;
-      case 1:
-        __o.items = __v as List<TestAccountWithReflection>;
     }
   }
 
@@ -476,48 +459,31 @@ class TestBoxGF$reflection extends __ClassReflectionBase<TestBoxGF> {
 
     switch (lc) {
       case 'value':
-        return FieldReflection<TestBoxGF, dynamic>.indexed(
+        return FieldReflection<TestBoxGF, dynamic>.direct(
           this,
           TestBoxGF,
           __TR.tDynamic,
           'value',
           true,
-          0,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.value,
+          (o, v) => o.value = v,
           obj,
           false,
         );
       case 'items':
-        return FieldReflection<TestBoxGF, List<dynamic>>.indexed(
+        return FieldReflection<TestBoxGF, List<dynamic>>.direct(
           this,
           TestBoxGF,
           __TR.tListDynamic,
           'items',
           false,
-          1,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.items,
+          (o, v) => o.items = v,
           obj,
           false,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestBoxGF __o, int __i) => switch (__i) {
-    0 => __o.value,
-    1 => __o.items,
-    _ => null,
-  };
-
-  static void _setFieldValue(TestBoxGF __o, int __i, Object? __v) {
-    switch (__i) {
-      case 0:
-        __o.value = __v as dynamic;
-      case 1:
-        __o.items = __v as List<dynamic>;
     }
   }
 
@@ -680,48 +646,31 @@ class TestDateBoxGF$reflection extends __ClassReflectionBase<TestDateBoxGF> {
 
     switch (lc) {
       case 'value':
-        return FieldReflection<TestDateBoxGF, DateTime?>.indexed(
+        return FieldReflection<TestDateBoxGF, DateTime?>.direct(
           this,
           TestBoxGF,
           const __TR<DateTime>(DateTime),
           'value',
           true,
-          0,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.value,
+          (o, v) => o.value = v,
           obj,
           false,
         );
       case 'items':
-        return FieldReflection<TestDateBoxGF, List<DateTime>>.indexed(
+        return FieldReflection<TestDateBoxGF, List<DateTime>>.direct(
           this,
           TestBoxGF,
           const __TR<List<DateTime>>(List, <__TR>[__TR<DateTime>(DateTime)]),
           'items',
           false,
-          1,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.items,
+          (o, v) => o.items = v,
           obj,
           false,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestDateBoxGF __o, int __i) => switch (__i) {
-    0 => __o.value,
-    1 => __o.items,
-    _ => null,
-  };
-
-  static void _setFieldValue(TestDateBoxGF __o, int __i, Object? __v) {
-    switch (__i) {
-      case 0:
-        __o.value = __v as DateTime?;
-      case 1:
-        __o.items = __v as List<DateTime>;
     }
   }
 
@@ -884,48 +833,31 @@ class TestIntBoxGF$reflection extends __ClassReflectionBase<TestIntBoxGF> {
 
     switch (lc) {
       case 'value':
-        return FieldReflection<TestIntBoxGF, int?>.indexed(
+        return FieldReflection<TestIntBoxGF, int?>.direct(
           this,
           TestBoxGF,
           __TR.tInt,
           'value',
           true,
-          0,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.value,
+          (o, v) => o.value = v,
           obj,
           false,
         );
       case 'items':
-        return FieldReflection<TestIntBoxGF, List<int>>.indexed(
+        return FieldReflection<TestIntBoxGF, List<int>>.direct(
           this,
           TestBoxGF,
           __TR.tListInt,
           'items',
           false,
-          1,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.items,
+          (o, v) => o.items = v,
           obj,
           false,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestIntBoxGF __o, int __i) => switch (__i) {
-    0 => __o.value,
-    1 => __o.items,
-    _ => null,
-  };
-
-  static void _setFieldValue(TestIntBoxGF __o, int __i, Object? __v) {
-    switch (__i) {
-      case 0:
-        __o.value = __v as int?;
-      case 1:
-        __o.items = __v as List<int>;
     }
   }
 
@@ -1089,32 +1021,19 @@ class TestLateBoxGF$reflection extends __ClassReflectionBase<TestLateBoxGF> {
 
     switch (lc) {
       case 'last':
-        return FieldReflection<TestLateBoxGF, dynamic>.indexed(
+        return FieldReflection<TestLateBoxGF, dynamic>.direct(
           this,
           TestLateBoxGF,
           __TR.tDynamic,
           'last',
           false,
-          0,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.last,
+          (o, v) => o.last = v,
           obj,
           false,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestLateBoxGF __o, int __i) => switch (__i) {
-    0 => __o.last,
-    _ => null,
-  };
-
-  static void _setFieldValue(TestLateBoxGF __o, int __i, Object? __v) {
-    switch (__i) {
-      case 0:
-        __o.last = __v as dynamic;
     }
   }
 
@@ -1279,20 +1198,19 @@ class TestLevelBoxGF$reflection extends __ClassReflectionBase<TestLevelBoxGF> {
 
     switch (lc) {
       case 'value':
-        return FieldReflection<TestLevelBoxGF, TestLevelGF?>.indexed(
+        return FieldReflection<TestLevelBoxGF, TestLevelGF?>.direct(
           this,
           TestBoxGF,
           const __TR<TestLevelGF>(TestLevelGF),
           'value',
           true,
-          0,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.value,
+          (o, v) => o.value = v,
           obj,
           false,
         );
       case 'items':
-        return FieldReflection<TestLevelBoxGF, List<TestLevelGF>>.indexed(
+        return FieldReflection<TestLevelBoxGF, List<TestLevelGF>>.direct(
           this,
           TestBoxGF,
           const __TR<List<TestLevelGF>>(List, <__TR>[
@@ -1300,29 +1218,13 @@ class TestLevelBoxGF$reflection extends __ClassReflectionBase<TestLevelBoxGF> {
           ]),
           'items',
           false,
-          1,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.items,
+          (o, v) => o.items = v,
           obj,
           false,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestLevelBoxGF __o, int __i) => switch (__i) {
-    0 => __o.value,
-    1 => __o.items,
-    _ => null,
-  };
-
-  static void _setFieldValue(TestLevelBoxGF __o, int __i, Object? __v) {
-    switch (__i) {
-      case 0:
-        __o.value = __v as TestLevelGF?;
-      case 1:
-        __o.items = __v as List<TestLevelGF>;
     }
   }
 
@@ -1565,20 +1467,19 @@ class TestMemberBoxGF$reflection
 
     switch (lc) {
       case 'value':
-        return FieldReflection<TestMemberBoxGF, TestMemberGF?>.indexed(
+        return FieldReflection<TestMemberBoxGF, TestMemberGF?>.direct(
           this,
           TestBoxGF,
           const __TR<TestMemberGF>(TestMemberGF),
           'value',
           true,
-          0,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.value,
+          (o, v) => o.value = v,
           obj,
           false,
         );
       case 'items':
-        return FieldReflection<TestMemberBoxGF, List<TestMemberGF>>.indexed(
+        return FieldReflection<TestMemberBoxGF, List<TestMemberGF>>.direct(
           this,
           TestBoxGF,
           const __TR<List<TestMemberGF>>(List, <__TR>[
@@ -1586,29 +1487,13 @@ class TestMemberBoxGF$reflection
           ]),
           'items',
           false,
-          1,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.items,
+          (o, v) => o.items = v,
           obj,
           false,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestMemberBoxGF __o, int __i) => switch (__i) {
-    0 => __o.value,
-    1 => __o.items,
-    _ => null,
-  };
-
-  static void _setFieldValue(TestMemberBoxGF __o, int __i, Object? __v) {
-    switch (__i) {
-      case 0:
-        __o.value = __v as TestMemberGF?;
-      case 1:
-        __o.items = __v as List<TestMemberGF>;
     }
   }
 
@@ -1771,48 +1656,31 @@ class TestMemberGF$reflection extends __ClassReflectionBase<TestMemberGF> {
 
     switch (lc) {
       case 'name':
-        return FieldReflection<TestMemberGF, String>.indexed(
+        return FieldReflection<TestMemberGF, String>.direct(
           this,
           TestMemberGF,
           __TR.tString,
           'name',
           false,
-          0,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.name,
+          (o, v) => o.name = v,
           obj,
           false,
         );
       case 'age':
-        return FieldReflection<TestMemberGF, int>.indexed(
+        return FieldReflection<TestMemberGF, int>.direct(
           this,
           TestMemberGF,
           __TR.tInt,
           'age',
           false,
-          1,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.age,
+          (o, v) => o.age = v,
           obj,
           false,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestMemberGF __o, int __i) => switch (__i) {
-    0 => __o.name,
-    1 => __o.age,
-    _ => null,
-  };
-
-  static void _setFieldValue(TestMemberGF __o, int __i, Object? __v) {
-    switch (__i) {
-      case 0:
-        __o.name = __v as String;
-      case 1:
-        __o.age = __v as int;
     }
   }
 
@@ -1997,7 +1865,7 @@ class TestMemberPageGF$reflection
 
     switch (lc) {
       case 'items':
-        return FieldReflection<TestMemberPageGF, List<TestMemberGF>>.indexed(
+        return FieldReflection<TestMemberPageGF, List<TestMemberGF>>.direct(
           this,
           TestPageGF,
           const __TR<List<TestMemberGF>>(List, <__TR>[
@@ -2005,21 +1873,19 @@ class TestMemberPageGF$reflection
           ]),
           'items',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.items,
           null,
           obj,
           true,
         );
       case 'first':
-        return FieldReflection<TestMemberPageGF, TestMemberGF?>.indexed(
+        return FieldReflection<TestMemberPageGF, TestMemberGF?>.direct(
           this,
           TestPageGF,
           const __TR<TestMemberGF>(TestMemberGF),
           'first',
           true,
-          1,
-          _getFieldValue,
+          (o) => o.first,
           null,
           obj,
           true,
@@ -2028,12 +1894,6 @@ class TestMemberPageGF$reflection
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestMemberPageGF __o, int __i) => switch (__i) {
-    0 => __o.items,
-    1 => __o.first,
-    _ => null,
-  };
 
   @override
   Map<String, dynamic> getFieldsValues(
@@ -2206,28 +2066,26 @@ class TestMemberTaggedBoxGF$reflection
 
     switch (lc) {
       case 'tag':
-        return FieldReflection<TestMemberTaggedBoxGF, dynamic>.indexed(
+        return FieldReflection<TestMemberTaggedBoxGF, dynamic>.direct(
           this,
           TestMemberTaggedBoxGF,
           __TR.tDynamic,
           'tag',
           true,
-          0,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.tag,
+          (o, v) => o.tag = v,
           obj,
           false,
         );
       case 'value':
-        return FieldReflection<TestMemberTaggedBoxGF, TestMemberGF?>.indexed(
+        return FieldReflection<TestMemberTaggedBoxGF, TestMemberGF?>.direct(
           this,
           TestBoxGF,
           const __TR<TestMemberGF>(TestMemberGF),
           'value',
           true,
-          1,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.value,
+          (o, v) => o.value = v,
           obj,
           false,
         );
@@ -2235,7 +2093,7 @@ class TestMemberTaggedBoxGF$reflection
         return FieldReflection<
           TestMemberTaggedBoxGF,
           List<TestMemberGF>
-        >.indexed(
+        >.direct(
           this,
           TestBoxGF,
           const __TR<List<TestMemberGF>>(List, <__TR>[
@@ -2243,33 +2101,13 @@ class TestMemberTaggedBoxGF$reflection
           ]),
           'items',
           false,
-          2,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.items,
+          (o, v) => o.items = v,
           obj,
           false,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestMemberTaggedBoxGF __o, int __i) =>
-      switch (__i) {
-        0 => __o.tag,
-        1 => __o.value,
-        2 => __o.items,
-        _ => null,
-      };
-
-  static void _setFieldValue(TestMemberTaggedBoxGF __o, int __i, Object? __v) {
-    switch (__i) {
-      case 0:
-        __o.tag = __v as dynamic;
-      case 1:
-        __o.value = __v as TestMemberGF?;
-      case 2:
-        __o.items = __v as List<TestMemberGF>;
     }
   }
 
@@ -2445,37 +2283,19 @@ class TestNullableIntLateBoxGF$reflection
 
     switch (lc) {
       case 'last':
-        return FieldReflection<TestNullableIntLateBoxGF, int?>.indexed(
+        return FieldReflection<TestNullableIntLateBoxGF, int?>.direct(
           this,
           TestLateBoxGF,
           __TR.tInt,
           'last',
           true,
-          0,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.last,
+          (o, v) => o.last = v,
           obj,
           false,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestNullableIntLateBoxGF __o, int __i) =>
-      switch (__i) {
-        0 => __o.last,
-        _ => null,
-      };
-
-  static void _setFieldValue(
-    TestNullableIntLateBoxGF __o,
-    int __i,
-    Object? __v,
-  ) {
-    switch (__i) {
-      case 0:
-        __o.last = __v as int?;
     }
   }
 
@@ -2639,27 +2459,25 @@ class TestPageGF$reflection extends __ClassReflectionBase<TestPageGF> {
 
     switch (lc) {
       case 'items':
-        return FieldReflection<TestPageGF, List<dynamic>>.indexed(
+        return FieldReflection<TestPageGF, List<dynamic>>.direct(
           this,
           TestPageGF,
           __TR.tListDynamic,
           'items',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.items,
           null,
           obj,
           true,
         );
       case 'first':
-        return FieldReflection<TestPageGF, dynamic>.indexed(
+        return FieldReflection<TestPageGF, dynamic>.direct(
           this,
           TestPageGF,
           __TR.tDynamic,
           'first',
           true,
-          1,
-          _getFieldValue,
+          (o) => o.first,
           null,
           obj,
           true,
@@ -2668,12 +2486,6 @@ class TestPageGF$reflection extends __ClassReflectionBase<TestPageGF> {
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestPageGF __o, int __i) => switch (__i) {
-    0 => __o.items,
-    1 => __o.first,
-    _ => null,
-  };
 
   @override
   Map<String, dynamic> getFieldsValues(
@@ -2833,48 +2645,31 @@ class TestSubBoxGF$reflection extends __ClassReflectionBase<TestSubBoxGF> {
 
     switch (lc) {
       case 'value':
-        return FieldReflection<TestSubBoxGF, Object?>.indexed(
+        return FieldReflection<TestSubBoxGF, Object?>.direct(
           this,
           TestBoxGF,
           __TR.tDynamic,
           'value',
           true,
-          0,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.value,
+          (o, v) => o.value = v,
           obj,
           false,
         );
       case 'items':
-        return FieldReflection<TestSubBoxGF, List<Object>>.indexed(
+        return FieldReflection<TestSubBoxGF, List<Object>>.direct(
           this,
           TestBoxGF,
           __TR.tListDynamic,
           'items',
           false,
-          1,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.items,
+          (o, v) => o.items = v,
           obj,
           false,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestSubBoxGF __o, int __i) => switch (__i) {
-    0 => __o.value,
-    1 => __o.items,
-    _ => null,
-  };
-
-  static void _setFieldValue(TestSubBoxGF __o, int __i, Object? __v) {
-    switch (__i) {
-      case 0:
-        __o.value = __v as Object?;
-      case 1:
-        __o.items = __v as List<Object>;
     }
   }
 

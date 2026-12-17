@@ -287,76 +287,55 @@ class TestPersonPC$reflection extends __ClassReflectionBase<TestPersonPC> {
 
     switch (lc) {
       case 'name':
-        return FieldReflection<TestPersonPC, String>.indexed(
+        return FieldReflection<TestPersonPC, String>.direct(
           this,
           TestPersonPC,
           __TR.tString,
           'name',
           false,
-          0,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.name,
+          (o, v) => o.name = v,
           obj,
           false,
         );
       case 'age':
-        return FieldReflection<TestPersonPC, int>.indexed(
+        return FieldReflection<TestPersonPC, int>.direct(
           this,
           TestPersonPC,
           __TR.tInt,
           'age',
           false,
-          1,
-          _getFieldValue,
+          (o) => o.age,
           null,
           obj,
           true,
         );
       case 'email':
-        return FieldReflection<TestPersonPC, String?>.indexed(
+        return FieldReflection<TestPersonPC, String?>.direct(
           this,
           TestPersonPC,
           __TR.tString,
           'email',
           true,
-          2,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.email,
+          (o, v) => o.email = v,
           obj,
           false,
         );
       case 'isadult':
-        return FieldReflection<TestPersonPC, bool>.indexed(
+        return FieldReflection<TestPersonPC, bool>.direct(
           this,
           TestPersonPC,
           __TR.tBool,
           'isAdult',
           false,
-          3,
-          _getFieldValue,
+          (o) => o.isAdult,
           null,
           obj,
           false,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestPersonPC __o, int __i) => switch (__i) {
-    0 => __o.name,
-    1 => __o.age,
-    2 => __o.email,
-    3 => __o.isAdult,
-    _ => null,
-  };
-
-  static void _setFieldValue(TestPersonPC __o, int __i, Object? __v) {
-    switch (__i) {
-      case 0:
-        __o.name = __v as String;
-      case 2:
-        __o.email = __v as String?;
     }
   }
 
@@ -552,27 +531,25 @@ class TestPointPC$reflection extends __ClassReflectionBase<TestPointPC> {
 
     switch (lc) {
       case 'x':
-        return FieldReflection<TestPointPC, int>.indexed(
+        return FieldReflection<TestPointPC, int>.direct(
           this,
           TestPointPC,
           __TR.tInt,
           'x',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.x,
           null,
           obj,
           true,
         );
       case 'y':
-        return FieldReflection<TestPointPC, int>.indexed(
+        return FieldReflection<TestPointPC, int>.direct(
           this,
           TestPointPC,
           __TR.tInt,
           'y',
           false,
-          1,
-          _getFieldValue,
+          (o) => o.y,
           null,
           obj,
           true,
@@ -581,12 +558,6 @@ class TestPointPC$reflection extends __ClassReflectionBase<TestPointPC> {
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestPointPC __o, int __i) => switch (__i) {
-    0 => __o.x,
-    1 => __o.y,
-    _ => null,
-  };
 
   @override
   Map<String, dynamic> getFieldsValues(
@@ -767,33 +738,31 @@ class TestTeamPC$reflection extends __ClassReflectionBase<TestTeamPC> {
 
     switch (lc) {
       case 'title':
-        return FieldReflection<TestTeamPC, String>.indexed(
+        return FieldReflection<TestTeamPC, String>.direct(
           this,
           TestTeamPC,
           __TR.tString,
           'title',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.title,
           null,
           obj,
           true,
         );
       case 'leader':
-        return FieldReflection<TestTeamPC, TestPersonPC>.indexed(
+        return FieldReflection<TestTeamPC, TestPersonPC>.direct(
           this,
           TestTeamPC,
           const __TR<TestPersonPC>(TestPersonPC),
           'leader',
           false,
-          1,
-          _getFieldValue,
+          (o) => o.leader,
           null,
           obj,
           true,
         );
       case 'members':
-        return FieldReflection<TestTeamPC, List<TestPersonPC>>.indexed(
+        return FieldReflection<TestTeamPC, List<TestPersonPC>>.direct(
           this,
           TestTeamPC,
           const __TR<List<TestPersonPC>>(List, <__TR>[
@@ -801,8 +770,7 @@ class TestTeamPC$reflection extends __ClassReflectionBase<TestTeamPC> {
           ]),
           'members',
           false,
-          2,
-          _getFieldValue,
+          (o) => o.members,
           null,
           obj,
           true,
@@ -811,13 +779,6 @@ class TestTeamPC$reflection extends __ClassReflectionBase<TestTeamPC> {
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestTeamPC __o, int __i) => switch (__i) {
-    0 => __o.title,
-    1 => __o.leader,
-    2 => __o.members,
-    _ => null,
-  };
 
   @override
   Map<String, dynamic> getFieldsValues(

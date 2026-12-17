@@ -193,40 +193,37 @@ class TestAddress$reflection extends __ClassReflectionBase<TestAddress> {
 
     switch (lc) {
       case 'state':
-        return FieldReflection<TestAddress, String>.indexed(
+        return FieldReflection<TestAddress, String>.direct(
           this,
           TestAddress,
           __TR.tString,
           'state',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.state,
           null,
           obj,
           true,
         );
       case 'city':
-        return FieldReflection<TestAddress, String>.indexed(
+        return FieldReflection<TestAddress, String>.direct(
           this,
           TestAddress,
           __TR.tString,
           'city',
           false,
-          1,
-          _getFieldValue,
+          (o) => o.city,
           null,
           obj,
           true,
         );
       case 'hashcode':
-        return FieldReflection<TestAddress, int>.indexed(
+        return FieldReflection<TestAddress, int>.direct(
           this,
           TestAddress,
           __TR.tInt,
           'hashCode',
           false,
-          2,
-          _getFieldValue,
+          (o) => o.hashCode,
           null,
           obj,
           false,
@@ -236,13 +233,6 @@ class TestAddress$reflection extends __ClassReflectionBase<TestAddress> {
         return null;
     }
   }
-
-  static Object? _getFieldValue(TestAddress __o, int __i) => switch (__i) {
-    0 => __o.state,
-    1 => __o.city,
-    2 => __o.hashCode,
-    _ => null,
-  };
 
   @override
   Map<String, dynamic> getFieldsValues(
@@ -460,14 +450,13 @@ class TestUserSimple$reflection extends __ClassReflectionBase<TestUserSimple> {
 
     switch (lc) {
       case 'name':
-        return FieldReflection<TestUserSimple, String>.indexed(
+        return FieldReflection<TestUserSimple, String>.direct(
           this,
           TestUserSimple,
           __TR.tString,
           'name',
           false,
-          0,
-          _getFieldValue,
+          (o) => o.name,
           null,
           obj,
           true,
@@ -476,40 +465,37 @@ class TestUserSimple$reflection extends __ClassReflectionBase<TestUserSimple> {
           ],
         );
       case 'email':
-        return FieldReflection<TestUserSimple, String?>.indexed(
+        return FieldReflection<TestUserSimple, String?>.direct(
           this,
           TestUserSimple,
           __TR.tString,
           'email',
           true,
-          1,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.email,
+          (o, v) => o.email = v,
           obj,
           false,
         );
       case 'password':
-        return FieldReflection<TestUserSimple, String>.indexed(
+        return FieldReflection<TestUserSimple, String>.direct(
           this,
           TestUserSimple,
           __TR.tString,
           'password',
           false,
-          2,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.password,
+          (o, v) => o.password = v,
           obj,
           false,
         );
       case 'hashcode':
-        return FieldReflection<TestUserSimple, int>.indexed(
+        return FieldReflection<TestUserSimple, int>.direct(
           this,
           TestUserSimple,
           __TR.tInt,
           'hashCode',
           false,
-          3,
-          _getFieldValue,
+          (o) => o.hashCode,
           null,
           obj,
           false,
@@ -517,23 +503,6 @@ class TestUserSimple$reflection extends __ClassReflectionBase<TestUserSimple> {
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(TestUserSimple __o, int __i) => switch (__i) {
-    0 => __o.name,
-    1 => __o.email,
-    2 => __o.password,
-    3 => __o.hashCode,
-    _ => null,
-  };
-
-  static void _setFieldValue(TestUserSimple __o, int __i, Object? __v) {
-    switch (__i) {
-      case 1:
-        __o.email = __v as String?;
-      case 2:
-        __o.password = __v as String;
     }
   }
 

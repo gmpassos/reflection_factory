@@ -178,62 +178,43 @@ class User$reflection extends __ClassReflectionBase<User> {
 
     switch (lc) {
       case 'email':
-        return FieldReflection<User, String?>.indexed(
+        return FieldReflection<User, String?>.direct(
           this,
           User,
           __TR.tString,
           'email',
           true,
-          0,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.email,
+          (o, v) => o.email = v,
           obj,
           false,
         );
       case 'pass':
-        return FieldReflection<User, String>.indexed(
+        return FieldReflection<User, String>.direct(
           this,
           User,
           __TR.tString,
           'pass',
           false,
-          1,
-          _getFieldValue,
-          _setFieldValue,
+          (o) => o.pass,
+          (o, v) => o.pass = v,
           obj,
           false,
         );
       case 'hasemail':
-        return FieldReflection<User, bool>.indexed(
+        return FieldReflection<User, bool>.direct(
           this,
           User,
           __TR.tBool,
           'hasEmail',
           false,
-          2,
-          _getFieldValue,
+          (o) => o.hasEmail,
           null,
           obj,
           false,
         );
       default:
         return null;
-    }
-  }
-
-  static Object? _getFieldValue(User __o, int __i) => switch (__i) {
-    0 => __o.email,
-    1 => __o.pass,
-    2 => __o.hasEmail,
-    _ => null,
-  };
-
-  static void _setFieldValue(User __o, int __i, Object? __v) {
-    switch (__i) {
-      case 0:
-        __o.email = __v as String?;
-      case 1:
-        __o.pass = __v as String;
     }
   }
 
