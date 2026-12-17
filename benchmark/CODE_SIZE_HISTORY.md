@@ -10,6 +10,30 @@ changes on top of that commit.
 
 ## Entries
 
+### 2026-12-17 — 17fa21c
+
+- **Dart:** 3.14.0
+- **Classes:** 40
+
+| Target | Fixed (runtime) | Per class | Total, 40 classes |
+|---|--:|--:|--:|
+| native | 753.5 KB | 11.5 KB | 1202.3 KB |
+| JS | 215.6 KB | 5.4 KB | 425.0 KB |
+| Wasm | 172.6 KB | 4.5 KB | 346.8 KB |
+
+2.15.0 as released: a typed getter and setter per field
+(`FieldReflection.direct`) instead of the `switch` per class of the entry
+below, which made reading a field ~3x slower (see
+[HISTORY.md](HISTORY.md)). Against the 2.14.1 baseline: total −33.6%
+native, −21.9% JS, −25.3% Wasm; per class −55%, −29%, −27%. (The fixed
+native cost measures 32 KB more than the entry below, with 1 class; the
+totals with 40 classes are what an app sees.)
+
+On `menu_ici_api` (251 reflected classes, 126 enums) and its web client
+`menu_ici_ui`, against 2.14.1: the `backend_server` executable 45,821,472
+→ 41,898,048 bytes (−8.6%); `web/main.dart` JS 7,180,113 → 6,739,751
+(−6.1%; brotli −3.6%), Wasm 8,210,444 → 7,743,089 (−5.7%; brotli −4.4%).
+
 ### 2026-12-17 — 5f5c9d1
 
 - **Dart:** 3.14.0
@@ -21,7 +45,7 @@ changes on top of that commit.
 | JS | 215.0 KB | 4.5 KB | 389.9 KB |
 | Wasm | 171.9 KB | 3.3 KB | 298.7 KB |
 
-2.15.0 as released, against the 2.14.1 baseline: total −31.9% native,
+The first design (a `switch` per class), against the 2.14.1 baseline: total −31.9% native,
 −28.3% JS, −35.7% Wasm; per class −48%, −41%, −47%. The default MIME table
 now detects all of `package:mime`'s formats by their first bytes (review of
 #65): +2.6 KB JS, +3.7 KB Wasm, none native (`const` data) since the entry
