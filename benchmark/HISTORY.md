@@ -21,15 +21,22 @@ adding an entry, add its column here too.
 
 ### Mac17,3 (Apple M5), JIT
 
-| Case | 2.11.0 | 2.12.0 |
-|---|--:|--:|
-| `account: constructor` | 3110 | 450 (-85.5%) |
-| `account: constructor (valuesResolved, exactKeys)` | — | 385 (-87.6% ‡) |
-| `account: fromJson` | 4454 | 3035 (-31.9%) |
-| `member: create + setters` | 1020 | 750 (-26.5%) |
-| `member: create + setters (valuesResolved, exactKeys)` | — | 719 (-29.5% ‡) |
+| Case | 2.11.0 | 2.12.0 | 2.14.1 § | 2.15.0 § |
+|---|--:|--:|--:|--:|
+| `account: constructor` | 3110 | 450 (-85.5%) | 625 | 654 (+4.6%) |
+| `account: constructor (valuesResolved, exactKeys)` | — | 385 (-87.6% ‡) | 499 | 457 (-8.4%) |
+| `account: fromJson` | 4454 | 3035 (-31.9%) | 4080 | 4454 (+9.2%) |
+| `member: create + setters` | 1020 | 750 (-26.5%) | 535 | 375 (-29.9%) |
+| `member: create + setters (valuesResolved, exactKeys)` | — | 719 (-29.5% ‡) | 519 | 406 (-21.8%) |
 
-The 2.12.0 column is `ef2fef1`.
+The 2.12.0 column is `ef2fef1`, 2.14.1 is `a7a729a` and 2.15.0 is `614f839`.
+
+§ Dart 3.14.0, and runs of the same session (the columns before are Dart
+3.13.5), so 2.14.1 isn't compared with 2.12.0. The constructor and
+`fromJson` changes of 2.15.0 are within the runs' noise: alternated runs
+gave `fromJson` 4031–4409 ns (2.14.1) and 4129–4325 ns (2.15.0). Fields are
+set by a `switch` per class (see the 2.15.0 entry), so the setter cases are
+faster.
 
 ‡ Compared with the same case without the options in 2.11.0, which doesn't
 have them.
@@ -66,6 +73,46 @@ regenerated (with `invoker`s).
   has no `invoker`, and measured about +3% (`user/list`) as is.
 
 ---
+
+### 2026-12-17 — Mac17,3 (Apple M5)
+
+- **reflection_factory:** 2.15.0 (`614f839`)
+- **Machine:** Mac17,3 (Apple M5), Apple M5, 10 cores, 16 GB RAM
+- **OS:** macos (Version 26.6.2 (Build 25G83))
+- **Dart:** 3.14.0 (JIT, `dart run`)
+- **Rounds:** 1.0s (warm-up 1.0s) × 5, median shown per case
+
+| Case | ns/op | ops/sec | rounds (ns/op) |
+|---|--:|--:|--:|
+| `account: constructor` | 654 | 1528413 | 599–680 |
+| `account: constructor (valuesResolved, exactKeys)` | 457 | 2188803 | 455–496 |
+| `account: fromJson` | 4454 | 224535 | 4351–4688 |
+| `member: create + setters` | 375 | 2668568 | 362–384 |
+| `member: create + setters (valuesResolved, exactKeys)` | 406 | 2460132 | 379–430 |
+
+Smaller generated code (see [CODE_SIZE_HISTORY.md](CODE_SIZE_HISTORY.md)):
+fields are read and written through one `switch` per class, called directly
+by `FieldReflection.get`/`set`/`getFor`/`setFor`. In AOT (`dart compile
+exe`), alternated with 2.14.1: `member: create + setters` 675–679 →
+571–578 ns/op (-15%); the other cases unchanged.
+
+### 2026-12-17 — Mac17,3 (Apple M5)
+
+- **reflection_factory:** 2.14.1 (`a7a729a`)
+- **Machine:** Mac17,3 (Apple M5), Apple M5, 10 cores, 16 GB RAM
+- **OS:** macos (Version 26.6.2 (Build 25G83))
+- **Dart:** 3.14.0 (JIT, `dart run`)
+- **Rounds:** 1.0s (warm-up 1.0s) × 5, median shown per case
+
+| Case | ns/op | ops/sec | rounds (ns/op) |
+|---|--:|--:|--:|
+| `account: constructor` | 625 | 1599706 | 585–658 |
+| `account: constructor (valuesResolved, exactKeys)` | 499 | 2005565 | 471–553 |
+| `account: fromJson` | 4080 | 245128 | 3900–4264 |
+| `member: create + setters` | 535 | 1868707 | 503–555 |
+| `member: create + setters (valuesResolved, exactKeys)` | 519 | 1924981 | 496–566 |
+
+The baseline for 2.15.0, run in the same session.
 
 ### 2026-10-14 — Mac17,3 (Apple M5)
 
