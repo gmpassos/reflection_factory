@@ -536,6 +536,132 @@ void main() {
       expect(r.lookupDynamic('zz', defaultMimeType: 'x/y'), equals('x/y'));
     });
 
+    // The default `jsonMimeTypeResolver` (since 2.15.0): a small table of
+    // common types instead of `package:mime`'s full one (compiled size).
+    test('createJsonMimeTypeResolver: common types', () {
+      var r = createJsonMimeTypeResolver();
+      var full = createFullJsonMimeTypeResolver();
+
+      // The same types as the full table, by extension:
+      for (var ext in [
+        'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'ico', 'pdf', //
+        'txt', 'htm', 'html', 'css', 'js', 'json', 'xml', 'csv', 'zip', //
+        'mp3', 'mp4', 'wav', 'ogg', 'webm',
+      ]) {
+        expect(
+          r.lookupDynamic(ext),
+          equals(full.lookupDynamic(ext)), //
+          reason: ext,
+        );
+      }
+
+      // By first bytes, with a name that isn't an extension:
+      expect(
+        r.lookupDynamic(
+          'data',
+          headerBytes: [
+            0x89, 0x50, 0x4E, 0x47, 0x0D, //
+            0x0A, 0x1A, 0x0A,
+          ],
+        ),
+        equals('image/png'),
+      );
+      expect(
+        r.lookupDynamic('data', headerBytes: [0xFF, 0xD8, 0xFF]),
+        equals('image/jpeg'),
+      );
+      expect(
+        r.lookupDynamic('data', headerBytes: '%PDF-1.7'.codeUnits),
+        equals('application/pdf'),
+      );
+      expect(
+        r.lookupDynamic(
+          'data',
+          headerBytes: [...'RIFF'.codeUnits, 1, 2, 3, 4, ...'WEBP'.codeUnits],
+        ),
+        equals('image/webp'),
+      );
+
+      // By first bytes, every format of `package:mime`'s table gives the
+      // same type as with the full table (a name that isn't an extension):
+      List<int> riff(String id, String format) => [
+        ...id.codeUnits,
+        1,
+        2,
+        3,
+        4,
+        ...format.codeUnits,
+      ];
+      List<int> ftyp(String brand, [int size = 0x18]) => [
+        0,
+        0,
+        0,
+        size,
+        ...'ftyp'.codeUnits,
+        ...brand.codeUnits,
+      ];
+      var headers = <String, List<int>>{
+        'pdf': '%PDF-1.7'.codeUnits,
+        // `package:mime`'s PostScript magic number is `%Q`:
+        'postscript': '%Q'.codeUnits,
+        'aiff': riff('FORM', 'AIFF'),
+        'flac': 'fLaC'.codeUnits,
+        'wav': riff('RIFF', 'WAVE'),
+        'gif87': 'GIF87a'.codeUnits,
+        'gif89': 'GIF89a'.codeUnits,
+        'tiff-le': [0x49, 0x49, 0x2A, 0x00],
+        'tiff-be': [0x4D, 0x4D, 0x00, 0x2A],
+        'aac': [0xFF, 0xF1, 0x50],
+        'weba': [0x1A, 0x45, 0xDF, 0xA3],
+        'mp3-id3': 'ID3'.codeUnits,
+        'mp3-frame': [0xFF, 0xFB, 0x90],
+        'ogg': 'Opus'.codeUnits,
+        '3gpp': [0, 0, 0, 0x18, ...'ftyp3gp5'.codeUnits],
+        'mp4-isom': ftyp('isom'),
+        'mp4-mp42': ftyp('mp42'),
+        'gltf': 'FTlg'.codeUnits,
+        'woff2': 'wOF2'.codeUnits,
+        'heic': ftyp('heic'),
+        'heif': ftyp('mif1'),
+        'signature-ec': [0, 0, 0, 77],
+      };
+      for (var MapEntry(key: name, value: bytes) in headers.entries) {
+        var type = full.lookupDynamic('data', headerBytes: bytes);
+        expect(type, isNot('application/octet-stream'), reason: name);
+        expect(
+          r.lookupDynamic('data', headerBytes: bytes),
+          equals(type),
+          reason: name,
+        );
+      }
+
+      // This package's own types, in both:
+      expect(r.lookupDynamic('pem'), equals('application/x-pem-file'));
+      expect(full.lookupDynamic('pem'), equals('application/x-pem-file'));
+
+      // An uncommon type is only in the full table:
+      expect(r.lookupDynamic('epub'), equals('application/octet-stream'));
+      expect(full.lookupDynamic('epub'), equals('application/epub+zip'));
+    });
+
+    test('jsonMimeTypeResolver: the opt-in full table', () {
+      var bytes = Uint8List.fromList([1, 2, 3]);
+      String encode() => JsonEncoder().toJson({'epub': bytes}).toString();
+
+      var previous = jsonMimeTypeResolver;
+      try {
+        expect(encode(), equals('{epub: hex:010203}'));
+
+        jsonMimeTypeResolver = createFullJsonMimeTypeResolver();
+        expect(
+          encode(),
+          equals('{epub: data:application/epub+zip;base64,AQID}'),
+        );
+      } finally {
+        jsonMimeTypeResolver = previous;
+      }
+    });
+
     test('addMap / addDynamic / addExtensionAndMagicNumber', () {
       var r = MimeTypeResolver();
 

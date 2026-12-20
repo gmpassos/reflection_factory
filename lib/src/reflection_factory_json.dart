@@ -9,11 +9,180 @@ import 'package:mime/mime.dart';
 import 'reflection_factory_base.dart';
 import 'reflection_factory_type.dart';
 
-final MimeTypeResolver jsonMimeTypeResolver = _createMimeTypeResolver();
+/// The [MimeTypeResolver] of the JSON encoding of a [Uint8List]: its MIME
+/// type, by the field's name as an extension (`png`, `photoJpeg`) or its
+/// first bytes, written as `data:<mime-type>;base64,...` (else `hex:...`).
+///
+/// Since `2.15.0` the default is [createJsonMimeTypeResolver]: a small table
+/// of common types. `package:mime`'s full table is ~40 KB of compiled
+/// JS (~60 KB Wasm, ~115 KB native) in every app; an app that needs it can
+/// set [createFullJsonMimeTypeResolver]:
+///
+/// ```dart
+/// jsonMimeTypeResolver = createFullJsonMimeTypeResolver();
+/// ```
+MimeTypeResolver jsonMimeTypeResolver = createJsonMimeTypeResolver();
 
-MimeTypeResolver _createMimeTypeResolver() {
+/// The default [jsonMimeTypeResolver]:
+/// - by first bytes: the same formats as `package:mime`
+///   ([_defaultMagicNumbers]), in the same order, after this package's own
+///   ([_addReflectionFactoryMimeTypes]), as `package:mime` checks custom
+///   magic numbers before its defaults;
+/// - by extension: the common types of [_commonMimeTypes] (images,
+///   documents, text, archives, audio and video), and this package's
+///   certificate types.
+MimeTypeResolver createJsonMimeTypeResolver() {
+  var mimeTypeResolver = MimeTypeResolver.empty();
+  _addReflectionFactoryMimeTypes(mimeTypeResolver);
+
+  for (var (mimeType, bytes, mask) in _defaultMagicNumbers) {
+    mimeTypeResolver.addMagicNumber(bytes, mimeType, mask: mask);
+  }
+
+  mimeTypeResolver.addMap(_commonMimeTypes);
+  return mimeTypeResolver;
+}
+
+/// `package:mime`'s default magic numbers (its `initialMagicNumbers`, which
+/// it doesn't export), in its order: `(mimeType, bytes, mask)`. Matching by
+/// first bytes is the same as with its full table (a short list, unlike its
+/// extension map).
+///
+/// `const` literals (data in the compiled app): building these lists at
+/// runtime (spreads, helpers) measured ~30 KB more of native code.
+///
+/// - RIFF/IFF headers: 4 bytes (`RIFF`, `FORM`), 4 of size (masked), the
+///   format (`WAVE`, `AIFF`, `WEBP`).
+/// - ISO media headers: 4 bytes of box length (masked), `ftyp`, the brand
+///   (`isom`, `heic`, ...).
+const List<(String, List<int>, List<int>?)> _defaultMagicNumbers = [
+  ('application/pdf', [0x25, 0x50, 0x44, 0x46], null),
+  ('application/postscript', [0x25, 0x51], null),
+  (
+    'audio/x-aiff',
+    [0x46, 0x4F, 0x52, 0x4D, 0, 0, 0, 0, 0x41, 0x49, 0x46, 0x46],
+    _riffMask,
+  ),
+  ('audio/x-flac', [0x66, 0x4C, 0x61, 0x43], null),
+  (
+    'audio/x-wav',
+    [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x41, 0x56, 0x45],
+    _riffMask,
+  ),
+  ('image/gif', [0x47, 0x49, 0x46, 0x38, 0x37, 0x61], null),
+  ('image/gif', [0x47, 0x49, 0x46, 0x38, 0x39, 0x61], null),
+  ('image/jpeg', [0xFF, 0xD8], null),
+  ('image/png', [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A], null),
+  ('image/tiff', [0x49, 0x49, 0x2A, 0x00], null),
+  ('image/tiff', [0x4D, 0x4D, 0x00, 0x2A], null),
+  ('audio/aac', [0xFF, 0xF1], null),
+  ('audio/aac', [0xFF, 0xF9], null),
+  ('audio/weba', [0x1A, 0x45, 0xDF, 0xA3], null),
+  ('audio/mpeg', [0x49, 0x44, 0x33], null),
+  ('audio/mpeg', [0xFF, 0xFB], null),
+  ('audio/ogg', [0x4F, 0x70, 0x75], null),
+  // `video/3gpp` masks only the 4th size byte (as `package:mime` does).
+  (
+    'video/3gpp',
+    [0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x33, 0x67, 0x70, 0x35],
+    [0xFF, 0xFF, 0xFF, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF],
+  ),
+  (
+    'video/mp4',
+    [0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x61, 0x76, 0x63, 0x31],
+    _ftypMask,
+  ),
+  (
+    'video/mp4',
+    [0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6F, 0x32],
+    _ftypMask,
+  ),
+  (
+    'video/mp4',
+    [0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6F, 0x6D],
+    _ftypMask,
+  ),
+  (
+    'video/mp4',
+    [0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x6D, 0x70, 0x34, 0x31],
+    _ftypMask,
+  ),
+  (
+    'video/mp4',
+    [0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x6D, 0x70, 0x34, 0x32],
+    _ftypMask,
+  ),
+  ('model/gltf-binary', [0x46, 0x54, 0x6C, 0x67], null),
+  (
+    'image/webp',
+    [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50],
+    _riffMask,
+  ),
+  ('font/woff2', [0x77, 0x4f, 0x46, 0x32], null),
+  (
+    'image/heic',
+    [0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x63],
+    _ftypMask,
+  ),
+  (
+    'image/heic',
+    [0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x78],
+    _ftypMask,
+  ),
+  (
+    'image/heif',
+    [0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x6D, 0x69, 0x66, 0x31],
+    _ftypMask,
+  ),
+];
+
+/// The mask of a RIFF/IFF header in [_defaultMagicNumbers]: the 4 size
+/// bytes are ignored.
+const _riffMask = [0xFF, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF];
+
+/// The mask of an ISO media header in [_defaultMagicNumbers]: the 4 box
+/// length bytes are ignored.
+const _ftypMask = [0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF];
+
+/// A [jsonMimeTypeResolver] with `package:mime`'s full table (the default
+/// before `2.15.0`), and the types of [_addReflectionFactoryMimeTypes].
+/// Calling it is what adds the table to the compiled app.
+MimeTypeResolver createFullJsonMimeTypeResolver() {
   var mimeTypeResolver = MimeTypeResolver();
+  _addReflectionFactoryMimeTypes(mimeTypeResolver);
+  return mimeTypeResolver;
+}
 
+/// The common extensions of [createJsonMimeTypeResolver], with the same
+/// types that `package:mime` gives them, so their JSON is the same as before
+/// `2.15.0`.
+const _commonMimeTypes = <String, Object>{
+  'image/png': 'png',
+  'image/jpeg': ['jpg', 'jpeg'],
+  'image/gif': 'gif',
+  'image/webp': 'webp',
+  'image/svg+xml': 'svg',
+  'image/bmp': 'bmp',
+  'image/x-icon': 'ico',
+  'application/pdf': 'pdf',
+  'text/plain': 'txt',
+  'text/html': ['htm', 'html'],
+  'text/css': 'css',
+  'text/javascript': 'js',
+  'application/json': 'json',
+  'application/xml': 'xml',
+  'text/csv': 'csv',
+  'application/zip': 'zip',
+  'audio/mpeg': 'mp3',
+  'video/mp4': 'mp4',
+  'audio/x-wav': 'wav',
+  'audio/ogg': 'ogg',
+  'video/webm': 'webm',
+};
+
+/// The certificate and signature types that this package adds to any
+/// [jsonMimeTypeResolver].
+void _addReflectionFactoryMimeTypes(MimeTypeResolver mimeTypeResolver) {
   mimeTypeResolver.addMap({
     'application/pkcs8': ['p8', 'key'],
     'application/pkcs10': ['p10', 'csr'],
@@ -30,8 +199,6 @@ MimeTypeResolver _createMimeTypeResolver() {
     'application/signature-ec': [0, 0, 0, 77],
     'application/signature': 'signature',
   });
-
-  return mimeTypeResolver;
 }
 
 extension MimeTypeResolverExtension on MimeTypeResolver {
