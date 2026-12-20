@@ -36,6 +36,30 @@ void main() {
       expect(f.getFor(TestLegacyUser(null, 'x')), equals('x'));
     });
 
+    test('fields: withObject / setFor / setNullable', () {
+      var user = TestLegacyUser('joe@mail.com', '123');
+      var pass = TestLegacyUser$reflection().field<String>('pass')!;
+
+      var passOfUser = pass.withObject(user);
+      expect(passOfUser.get(), equals('123'));
+      passOfUser.set('456');
+      expect(user.pass, equals('456'));
+
+      pass.setFor(user, '789');
+      expect(user.pass, equals('789'));
+
+      // `pass` isn't nullable:
+      expect(() => passOfUser.setNullable(null), throwsArgumentError);
+
+      var email = user.reflection.field<String?>('email')!;
+      email.setNullable(null);
+      expect(user.email, isNull);
+
+      // A getter without setter:
+      var hasEmail = user.reflection.field<bool>('hasEmail')!;
+      expect(() => hasEmail.set(true), throwsStateError);
+    });
+
     test('methods', () {
       var user = TestLegacyUser('joe@mail.com', '123');
       expect(user.reflection.invokeMethod('checkPassword', ['123']), isTrue);
@@ -97,6 +121,73 @@ void main() {
       var other = TestPersonPC('Bob');
       expect(r.method('greet', other)!.invoke([]), equals('Hi Bob'));
       expect(r.field('name', other)!.get(), equals('Bob'));
+    });
+
+    test('direct fields: get / set / withObject / setNullable', () {
+      var person = TestPersonPC('Ana', email: 'ana@mail');
+      var r = TestPersonPC$reflection();
+
+      var name = r.field<String>('name')!;
+      expect(name.object, isNull);
+      expect(name.hasSetter, isTrue);
+      expect(name.getFor(person), equals('Ana'));
+      name.setFor(person, 'Bia');
+      expect(person.name, equals('Bia'));
+
+      // `withObject` keeps the direct getter and setter:
+      var nameOfPerson = name.withObject(person);
+      expect(nameOfPerson.get(), equals('Bia'));
+      nameOfPerson.set('Cid');
+      expect(person.name, equals('Cid'));
+      expect(() => nameOfPerson.setNullable(null), throwsArgumentError);
+      nameOfPerson.setNullable('Dan');
+      expect(person.name, equals('Dan'));
+
+      // A nullable field:
+      var email = person.reflection.field<String?>('email')!;
+      expect(email.nullable, isTrue);
+      email.set(null);
+      expect(person.email, isNull);
+      email.setNullable('x@mail');
+      expect(person.email, equals('x@mail'));
+
+      // A `final` field: `set` throws as `setFor` does.
+      var age = person.reflection.field<int>('age')!;
+      expect(age.hasSetter, isFalse);
+      expect(
+        () => age.set(1),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            contains('Final field'),
+          ),
+        ),
+      );
+      expect(age.get(), equals(18));
+    });
+
+    test('lookups: shared per class, null when unknown', () {
+      // Without an object: cached once per class, so two reflection
+      // instances return the same member reflections.
+      var r1 = TestPersonPC$reflection();
+      var r2 = TestPersonPC$reflection();
+      expect(r1.field('name'), same(r2.field('name')));
+      expect(r1.method('greet'), same(r2.method('greet')));
+      expect(r1.constructor(''), same(r2.constructor('')));
+
+      // With an object: cached per reflection instance.
+      var person = TestPersonPC('Ana');
+      var ro = r1.withObject(person);
+      expect(ro.field('name'), same(ro.field('name')));
+      expect(ro.field('name'), isNot(same(r1.field('name'))));
+      expect(ro.field('name')!.object, same(person));
+
+      expect(r1.field('nope'), isNull);
+      expect(ro.field('nope'), isNull);
+      expect(r1.method('nope'), isNull);
+      expect(ro.method('nope'), isNull);
+      expect(r1.constructor('nope'), isNull);
     });
   });
 }
