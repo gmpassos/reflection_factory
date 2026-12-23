@@ -1,3 +1,19 @@
+## 2.16.0
+
+- `ClassProxy`: new `forwardAnnotations` (default: none), the annotations
+  types a proxy forwards to its listener. A proxy only knew a method's name,
+  parameters and return type: a listener couldn't act on how the method, or
+  one of its parameters, is annotated.
+  - New `ClassProxyMethodInfoListener`: a `ClassProxyListener` that receives
+    them, in `onCallWithInfo`, as a `ClassProxyMethodInfo` (the annotations
+    type names of the method and of each parameter). Other listeners still
+    receive `onCall`.
+  - `ClassProxyDelegateListener` passes them to its target.
+  - New `ClassProxy.callWithInfo`, used by the generated code.
+  - An annotation of a subtype is forwarded as the configured type.
+  - The generated code only changes for the methods that have an annotation to
+    forward.
+
 ## 2.15.0
 
 **Smaller compiled apps.** The reflection an app compiles is a fifth to a

@@ -221,6 +221,32 @@ void main() {
 }
 ```
 
+### Forwarding annotations
+
+A listener can also receive how the target method, and its parameters, are
+annotated. List the annotations types in `forwardAnnotations` and implement
+`ClassProxyMethodInfoListener`:
+
+```dart
+@ClassProxy('Vault', forwardAnnotations: {Secret})
+class VaultProxy implements ClassProxyMethodInfoListener {
+
+  // Methods without a forwarded annotation:
+  @override
+  Object? onCall(instance, String methodName, Map<String, dynamic> parameters,
+          TypeReflection? returnType) => send(methodName, parameters);
+
+  // Methods with a forwarded annotation (e.g. `open(int id, @Secret() String code)`):
+  @override
+  Object? onCallWithInfo(instance, String methodName, Map<String, dynamic> parameters,
+          TypeReflection? returnType, ClassProxyMethodInfo methodInfo) {
+    var secrets = methodInfo.parametersWithAnnotation('Secret'); // {code}
+    return sendEncrypted(methodName, parameters, secrets);
+  }
+
+}
+```
+
 ## `part` directive
 
 The generated code will be in a separated file referenced by
