@@ -545,6 +545,7 @@ class ReflectionBuilder implements Builder {
     var ignoreParametersTypes = annotation
         .peek('ignoreParametersTypes')!
         .setValue;
+    var forwardAnnotations = annotation.peek('forwardAnnotations')!.setValue;
 
     var ignoreMethods1 = annotation.peek('ignoreMethods')!.setValue;
     var ignoreMethods2 = annotation.peek('ignoreMethods2')!.setValue;
@@ -564,7 +565,8 @@ class ReflectionBuilder implements Builder {
       '  -- Always Return Future: $alwaysReturnFuture\n'
       '  -- reflectionProxyName: $reflectionProxyName\n'
       '  -- traverseReturnTypes: $traverseReturnTypes\n'
-      '  -- ignoreParametersTypes: $ignoreParametersTypes\n\n',
+      '  -- ignoreParametersTypes: $ignoreParametersTypes\n'
+      '  -- forwardAnnotations: $forwardAnnotations\n\n',
     );
 
     var codeTable = <String, String>{};
@@ -623,6 +625,7 @@ class ReflectionBuilder implements Builder {
         alwaysReturnFuture,
         traverseReturnTypes,
         ignoreParametersTypes,
+        forwardAnnotations,
         ignoreMethods,
         typeAliasTable,
       ),
@@ -2787,6 +2790,7 @@ class _ClassTree<T> extends RecursiveElementVisitor2<T> {
     bool alwaysReturnFuture,
     Set<DartObject> traverseReturnTypes,
     Set<DartObject> ignoreParametersTypes,
+    Set<DartObject> forwardAnnotations,
     Set<DartObject> ignoreMethods,
     _TypeAliasTable typeAliasTable,
   ) {
@@ -2807,6 +2811,7 @@ class _ClassTree<T> extends RecursiveElementVisitor2<T> {
       alwaysReturnFuture,
       traverseReturnTypes.map((e) => e.toTypeValue()!).toSet(),
       ignoreParametersTypes.map((e) => e.toTypeValue()!).toSet(),
+      forwardAnnotations.map((e) => e.toTypeValue()!).toSet(),
       ignoreMethods.map((e) => e.toStringValue()!).toSet(),
       typeProvider,
       typeAliasTable,
@@ -2822,11 +2827,143 @@ class _ClassTree<T> extends RecursiveElementVisitor2<T> {
     'IgnoreClassProxyMethod',
   );
 
+  /// The code of a `String` with [identifier]. A Dart identifier can have a
+  /// `$`, which would be an interpolation in the generated `String`.
+  /// Used by the methods that generate a [ClassProxy].
+  static String _identifierAsStringCode(String identifier) =>
+      "'${identifier.replaceAll(r'$', r'\$')}'";
+
+  /// Checks the types of `ClassProxy.forwardAnnotations`: the listener knows
+  /// them by name, so two types with the same name can't be told apart.
+  /// Used by [_buildClassProxyMethods].
+  static void _checkForwardAnnotations(Set<DartType> forwardAnnotations) {
+    var names = <String>{};
+    for (var type in forwardAnnotations) {
+      if (!names.add(type.bareTypeName)) {
+        throw StateError(
+          "Types with the same name in `ClassProxy.forwardAnnotations`: "
+          "${type.bareTypeName}",
+        );
+      }
+    }
+  }
+
+  /// The code of the `ClassProxyMethodInfo` of a proxy method, with the
+  /// [forwardAnnotations] that [method] and its parameters have, or `null` if
+  /// they have none. Used by [_buildClassProxyMethods].
+  String? _classProxyMethodInfoCode(
+    MethodElement method,
+    Set<DartType> forwardAnnotations,
+    Set<DartType> ignoreParametersTypes,
+  ) {
+    if (forwardAnnotations.isEmpty) return null;
+
+    String asCode(Set<String> names) =>
+        '<String>{${names.map(_identifierAsStringCode).join(', ')}}';
+
+    var annotations = _forwardedAnnotationsNames(method, forwardAnnotations);
+
+    var parametersAnnotations = <String>[];
+    for (var p in method.formalParameters) {
+      // Not in the proxy method's signature:
+      if (ignoreParametersTypes.containsType(p.type)) continue;
+
+      var names = _forwardedAnnotationsNames(p, forwardAnnotations);
+      if (names.isEmpty) continue;
+
+      parametersAnnotations.add(
+        '${_identifierAsStringCode(p.name!)}: ${asCode(names)}',
+      );
+    }
+
+    if (annotations.isEmpty && parametersAnnotations.isEmpty) return null;
+
+    var arguments = StringBuffer();
+
+    if (annotations.isNotEmpty) {
+      arguments.write('annotations: ${asCode(annotations)}, ');
+    }
+
+    if (parametersAnnotations.isNotEmpty) {
+      arguments.write(
+        'parametersAnnotations: <String, Set<String>>'
+        '{${parametersAnnotations.join(', ')}}, ',
+      );
+    }
+
+    return 'const ClassProxyMethodInfo($arguments)';
+  }
+
+  /// The names of the [forwardAnnotations] types that [element] is annotated
+  /// with (also through a subtype). Used by [_classProxyMethodInfoCode].
+  Set<String> _forwardedAnnotationsNames(
+    Element element,
+    Set<DartType> forwardAnnotations,
+  ) {
+    var names = <String>{};
+
+    for (var annotation in element.metadata.annotations) {
+      var type = annotation.computeConstantValue()?.type;
+
+      // Fails the build instead of silently dropping an annotation the
+      // listener may depend on:
+      if (type == null) {
+        throw StateError(
+          "Can't resolve annotation `${annotation.toSource()}` of `$element`, "
+          "to check `ClassProxy.forwardAnnotations`.",
+        );
+      }
+
+      var annotationTypes = {
+        _declarationID(type),
+        if (type is InterfaceType) ...type.allSupertypes.map(_declarationID),
+      };
+
+      var forwarded = forwardAnnotations
+          .where((t) => annotationTypes.contains(_declarationID(t)))
+          .map((t) => t.bareTypeName)
+          .toSet();
+
+      // The constant's type is the representation type of an extension type
+      // (also in `forwardAnnotations`): it would be forwarded with the wrong
+      // name, and the listener wouldn't find it.
+      if (forwarded.isNotEmpty && _isExtensionTypeAnnotation(annotation)) {
+        throw StateError(
+          "Annotation `${annotation.toSource()}` of `$element` is an extension "
+          "type, not supported by `ClassProxy.forwardAnnotations`: use a class.",
+        );
+      }
+
+      names.addAll(forwarded);
+    }
+
+    return names;
+  }
+
+  /// Identifies the declaration of [type]: its library and name, since another
+  /// library can have a type with the same name.
+  /// Used by [_forwardedAnnotationsNames].
+  static (Uri?, String) _declarationID(DartType type) =>
+      (type.elementDeclaration?.library?.uri, type.bareTypeName);
+
+  /// If [annotation] is written as an extension type: its constructor, or a
+  /// constant of that type. Used by [_forwardedAnnotationsNames].
+  static bool _isExtensionTypeAnnotation(ElementAnnotation annotation) {
+    var element = annotation.element;
+    return switch (element) {
+      ConstructorElement() => element.enclosingElement is ExtensionTypeElement,
+      PropertyAccessorElement() =>
+        element.returnType.elementDeclaration is ExtensionTypeElement,
+      _ => false,
+    };
+  }
+
   void _buildClassProxyMethods(
     StringBuffer codeBuffer,
     bool alwaysReturnFuture,
     Set<DartType> traverseReturnTypes,
     Set<DartType> ignoreParametersTypes,
+    Set<DartType> forwardAnnotations,
     Set<String> ignoreMethods,
     TypeProvider typeProvider,
     _TypeAliasTable typeAliasTable,
@@ -2834,6 +2971,8 @@ class _ClassTree<T> extends RecursiveElementVisitor2<T> {
     final fReturnValue = typeAliasTable.fReturnValue;
     final fReturnFuture = typeAliasTable.fReturnFuture;
     final fReturnFutureOr = typeAliasTable.fReturnFutureOr;
+
+    _checkForwardAnnotations(forwardAnnotations);
 
     var str = StringBuffer();
 
@@ -2907,13 +3046,28 @@ class _ClassTree<T> extends RecursiveElementVisitor2<T> {
 
       var call = StringBuffer();
 
-      call.write("onCall( this, '${proxyMethod.name}', <String,dynamic>{\n");
+      // Only a method with annotations to forward passes `methodInfo`: the code
+      // of the others is the same as without `forwardAnnotations`.
+      var methodInfoCode = _classProxyMethodInfoCode(
+        method,
+        forwardAnnotations,
+        ignoreParametersTypes,
+      );
+
+      call.write(
+        'onCall( this, ${_identifierAsStringCode(proxyMethod.name)}, ',
+      );
+      call.write('<String,dynamic>{\n');
       for (var p in method.formalParameters) {
         if (ignoreParametersTypes.containsType(p.type)) continue;
-        var name = p.name;
-        call.write("  '${p.name}': $name,\n");
+        var name = p.name!;
+        call.write('  ${_identifierAsStringCode(name)}: $name,\n');
       }
-      call.write("  }, $returnTypeAsCode );\n");
+      call.write('  }, $returnTypeAsCode');
+      if (methodInfoCode != null) {
+        call.write(', methodInfo: $methodInfoCode');
+      }
+      call.write(' );\n');
 
       if (!proxyMethod.isReturningVoid) {
         str.write('  var ret = ');

@@ -11,8 +11,9 @@ class _RecordingListener implements ClassProxyListener<String> {
     String instance,
     String methodName,
     Map<String, dynamic> parameters,
-    TypeReflection? returnType,
-  ) {
+    TypeReflection? returnType, {
+    ClassProxyMethodInfo? methodInfo,
+  }) {
     calls.add([instance, methodName, parameters, returnType]);
     return response;
   }

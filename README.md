@@ -175,7 +175,7 @@ class MimeTypeResolverProxy implements ClassProxyListener {
   
   @override
   Object? onCall(instance, String methodName, Map<String, dynamic> parameters,
-          TypeReflection? returnType) {
+          TypeReflection? returnType, {ClassProxyMethodInfo? methodInfo}) {
     var call = '$instance -> $methodName( $parameters ) -> $returnType';
     calls.add(call);
     print('CALL>> $call');
@@ -199,7 +199,7 @@ class MimeTypeResolverProxy implements ClassProxyListener {
   
   @override
   Object? onCall(instance, String methodName, Map<String, dynamic> parameters,
-          TypeReflection? returnType) {
+          TypeReflection? returnType, {ClassProxyMethodInfo? methodInfo}) {
     var call = '$instance -> $methodName( $parameters ) -> $returnType';
     calls.add(call);
     print('CALL>> $call');
@@ -220,6 +220,32 @@ void main() {
   var proxyResult = proxy.lookup('path/foo'); // `onCall` returned value.
 }
 ```
+
+### Forwarding annotations
+
+A listener can also receive how the target method, and its parameters, are
+annotated. List the annotations types in `forwardAnnotations` and use
+`methodInfo`:
+
+```dart
+@ClassProxy('Vault', forwardAnnotations: {Secret})
+class VaultProxy implements ClassProxyListener {
+
+  @override
+  Object? onCall(instance, String methodName, Map<String, dynamic> parameters,
+          TypeReflection? returnType, {ClassProxyMethodInfo? methodInfo}) {
+    // `methodInfo`: `null` for a method without a forwarded annotation.
+    // `open(int id, @Secret() String code)`: {code}
+    var secrets = methodInfo?.parametersWithAnnotation('Secret') ?? {};
+
+    return send(methodName, parameters, encrypt: secrets);
+  }
+
+}
+```
+
+A listener that delegates to another one, or calls `super.onCall`, should pass
+`methodInfo` on.
 
 ## `part` directive
 

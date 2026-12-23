@@ -19,8 +19,9 @@ class TestUserSimpleProxy implements ClassProxyListener<TestUserSimpleProxy> {
     TestUserSimpleProxy instance,
     String methodName,
     Map<String, dynamic> parameters,
-    TypeReflection? returnType,
-  ) {
+    TypeReflection? returnType, {
+    ClassProxyMethodInfo? methodInfo,
+  }) {
     var call = '$instance -> $methodName( $parameters ) -> $returnType';
     calls.add(call);
     print('CALL>> $call');
@@ -42,8 +43,9 @@ class TestUserSimpleProxyAsync implements ClassProxyListener {
     instance,
     String methodName,
     Map<String, dynamic> parameters,
-    TypeReflection? returnType,
-  ) {
+    TypeReflection? returnType, {
+    ClassProxyMethodInfo? methodInfo,
+  }) {
     var call = '$instance -> $methodName( $parameters ) -> $returnType';
     calls.add(call);
     print('CALL>> $call');

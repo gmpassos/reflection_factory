@@ -1,3 +1,23 @@
+## 2.16.0
+
+- **Breaking for a class that implements or overrides
+  `ClassProxyListener.onCall`**: it has a new optional parameter, to be added
+  to the implementation: `{ClassProxyMethodInfo? methodInfo}`.
+- `ClassProxy`: new `forwardAnnotations` (default: none), the annotations
+  types a proxy forwards to its listener. A proxy only knew a method's name,
+  parameters and return type: a listener couldn't act on how the method, or
+  one of its parameters, is annotated.
+  - New `ClassProxyMethodInfo`: the annotations type names of the method and of
+    each parameter, received by `onCall` (`null` if there are none).
+    `ClassProxyDelegateListener` passes it on to its target.
+  - An annotation of a subtype is forwarded as the configured type.
+  - Not supported, and fail the build: an extension type as the annotation, and
+    two types with the same name.
+  - The generated code only changes for the methods that have an annotation to
+    forward.
+- `ClassProxy`: fixed the generated code of a method, or a parameter, with a
+  `$` in its name.
+
 ## 2.15.0
 
 **Smaller compiled apps.** The reflection an app compiles is a fifth to a

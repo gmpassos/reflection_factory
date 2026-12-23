@@ -2247,6 +2247,111 @@ void main() {
       );
     });
 
+    group('ClassProxy: forwardAnnotations', () {
+      /// Builds a proxy of a `Vault` class with [methods], using
+      /// [forwardAnnotations]. Returns the errors logged by the builder.
+      Future<List<String>> buildVaultProxy(
+        String methods, {
+        required String forwardAnnotations,
+        Map<String, Object> outputs = const {},
+      }) async {
+        var sourceAssets = {
+          '$_pkgName|lib/other.dart': '''
+          class Secret { const Secret(); }
+          ''',
+          '$_pkgName|lib/foo.dart':
+              '''
+          import 'package:reflection_factory/reflection_factory.dart';
+          import 'other.dart' as other;
+
+          part 'foo.reflection.g.dart';
+
+          class Secret { const Secret(); }
+
+          class Tag\$ { const Tag\$(); }
+
+          extension type const Code(String s) {}
+
+          const code = Code('x');
+
+          class Vault {
+            $methods
+          }
+
+          @ClassProxy('Vault', forwardAnnotations: $forwardAnnotations)
+          class VaultProxy implements ClassProxyListener {
+          }
+          ''',
+        };
+
+        final readerWriter = TestReaderWriter(rootPackage: _pkgName);
+        await readerWriter.testing.loadIsolateSources();
+
+        var errors = <String>[];
+
+        await testBuilder(
+          ReflectionBuilder(verbose: true),
+          sourceAssets,
+          readerWriter: readerWriter,
+          generateFor: {'$_pkgName|lib/foo.dart'},
+          outputs: outputs,
+          onLog: (msg) {
+            if (msg.level >= Level.SEVERE) {
+              errors.add('${msg.message} ${msg.error}');
+            }
+          },
+        );
+
+        return errors;
+      }
+
+      test('annotated method and parameters', () async {
+        var errors = await buildVaultProxy(
+          '''
+            @Secret()
+            void lock(@Tag\$() String name\$, @other.Secret() int kind) {}
+
+            void count(@other.Secret() int kind, @Code('x') int unit) {}
+          ''',
+          forwardAnnotations: '{Secret, Tag\$}',
+          outputs: {
+            '$_pkgName|lib/foo.reflection.g.dart': decodedMatches(
+              allOf(
+                contains('const ClassProxyMethodInfo('),
+                contains("annotations: <String>{'Secret'}"),
+                contains(r"'name\$': <String>{'Tag\$'}"),
+                // From another library, or not configured:
+                isNot(contains("'kind': <String>")),
+                isNot(contains("'unit': <String>")),
+              ),
+            ),
+          },
+        );
+
+        expect(errors, isEmpty);
+      });
+
+      test('error: extension type', () async {
+        for (var annotation in ["@Code('x')", '@code']) {
+          var errors = await buildVaultProxy(
+            'void open($annotation String code) {}',
+            forwardAnnotations: '{Code}',
+          );
+
+          expect(errors.join('\n'), contains('is an extension type'));
+        }
+      });
+
+      test('error: types with the same name', () async {
+        var errors = await buildVaultProxy(
+          'void open(@Secret() String code) {}',
+          forwardAnnotations: '{Secret, other.Secret}',
+        );
+
+        expect(errors.join('\n'), contains('Types with the same name'));
+      });
+    });
+
     test(
       'ClassProxy: ignoreParametersTypes drops the first parameter',
       () async {
