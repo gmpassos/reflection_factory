@@ -32,13 +32,14 @@ extension VaultDelegateProxy$reflectionProxy on VaultDelegateProxy {
     var ret = onCall(
       this,
       'open',
-      const ClassProxyMethodInfo(
+      <String, dynamic>{'id': id, 'code': code, 'hint': hint},
+      __TR.tInt,
+      methodInfo: const ClassProxyMethodInfo(
         parametersAnnotations: <String, Set<String>>{
           'code': <String>{'Secret'},
           'hint': <String>{'Secret'},
         },
-      ).attachTo(<String, dynamic>{'id': id, 'code': code, 'hint': hint}),
-      __TR.tInt,
+      ),
     );
     return __retVal$<int>(ret);
   }
@@ -47,9 +48,9 @@ extension VaultDelegateProxy$reflectionProxy on VaultDelegateProxy {
     var ret = onCall(
       this,
       'close',
-      const ClassProxyMethodInfo(annotations: <String>{'Secret'})
-          .attachTo(<String, dynamic>{'reason': reason}),
+      <String, dynamic>{'reason': reason},
       __TR.tFutureBool,
+      methodInfo: const ClassProxyMethodInfo(annotations: <String>{'Secret'}),
     );
     return __retFut$<bool>(ret);
   }
@@ -58,13 +59,14 @@ extension VaultDelegateProxy$reflectionProxy on VaultDelegateProxy {
     onCall(
       this,
       'lock',
-      const ClassProxyMethodInfo(
+      <String, dynamic>{'who': who, 'code': code},
+      __TR.tVoid,
+      methodInfo: const ClassProxyMethodInfo(
         annotations: <String>{'Secret'},
         parametersAnnotations: <String, Set<String>>{
           'code': <String>{'Secret'},
         },
-      ).attachTo(<String, dynamic>{'who': who, 'code': code}),
-      __TR.tVoid,
+      ),
     );
   }
 
@@ -90,13 +92,14 @@ extension VaultInterceptorProxy$reflectionProxy on VaultInterceptorProxy {
     var ret = onCall(
       this,
       'open',
-      const ClassProxyMethodInfo(
+      <String, dynamic>{'id': id, 'code': code, 'hint': hint},
+      __TR.tInt,
+      methodInfo: const ClassProxyMethodInfo(
         parametersAnnotations: <String, Set<String>>{
           'code': <String>{'Secret'},
           'hint': <String>{'Secret'},
         },
-      ).attachTo(<String, dynamic>{'id': id, 'code': code, 'hint': hint}),
-      __TR.tInt,
+      ),
     );
     return __retVal$<int>(ret);
   }
@@ -105,9 +108,9 @@ extension VaultInterceptorProxy$reflectionProxy on VaultInterceptorProxy {
     var ret = onCall(
       this,
       'close',
-      const ClassProxyMethodInfo(annotations: <String>{'Secret'})
-          .attachTo(<String, dynamic>{'reason': reason}),
+      <String, dynamic>{'reason': reason},
       __TR.tFutureBool,
+      methodInfo: const ClassProxyMethodInfo(annotations: <String>{'Secret'}),
     );
     return __retFut$<bool>(ret);
   }
@@ -116,13 +119,14 @@ extension VaultInterceptorProxy$reflectionProxy on VaultInterceptorProxy {
     onCall(
       this,
       'lock',
-      const ClassProxyMethodInfo(
+      <String, dynamic>{'who': who, 'code': code},
+      __TR.tVoid,
+      methodInfo: const ClassProxyMethodInfo(
         annotations: <String>{'Secret'},
         parametersAnnotations: <String, Set<String>>{
           'code': <String>{'Secret'},
         },
-      ).attachTo(<String, dynamic>{'who': who, 'code': code}),
-      __TR.tVoid,
+      ),
     );
   }
 
@@ -189,13 +193,14 @@ extension VaultProxy$reflectionProxy on VaultProxy {
     var ret = onCall(
       this,
       'open',
-      const ClassProxyMethodInfo(
+      <String, dynamic>{'id': id, 'code': code, 'hint': hint},
+      __TR.tInt,
+      methodInfo: const ClassProxyMethodInfo(
         parametersAnnotations: <String, Set<String>>{
           'code': <String>{'Secret'},
           'hint': <String>{'Secret'},
         },
-      ).attachTo(<String, dynamic>{'id': id, 'code': code, 'hint': hint}),
-      __TR.tInt,
+      ),
     );
     return __retVal$<int>(ret);
   }
@@ -204,9 +209,9 @@ extension VaultProxy$reflectionProxy on VaultProxy {
     var ret = onCall(
       this,
       'close',
-      const ClassProxyMethodInfo(annotations: <String>{'Secret'})
-          .attachTo(<String, dynamic>{'reason': reason}),
+      <String, dynamic>{'reason': reason},
       __TR.tFutureBool,
+      methodInfo: const ClassProxyMethodInfo(annotations: <String>{'Secret'}),
     );
     return __retFut$<bool>(ret);
   }
@@ -215,13 +220,14 @@ extension VaultProxy$reflectionProxy on VaultProxy {
     onCall(
       this,
       'lock',
-      const ClassProxyMethodInfo(
+      <String, dynamic>{'who': who, 'code': code},
+      __TR.tVoid,
+      methodInfo: const ClassProxyMethodInfo(
         annotations: <String>{'Secret'},
         parametersAnnotations: <String, Set<String>>{
           'code': <String>{'Secret'},
         },
-      ).attachTo(<String, dynamic>{'who': who, 'code': code}),
-      __TR.tVoid,
+      ),
     );
   }
 
@@ -241,12 +247,13 @@ extension VaultProxy$reflectionProxy on VaultProxy {
     onCall(
       this,
       'tag\$',
-      const ClassProxyMethodInfo(
+      <String, dynamic>{'name\$': name$},
+      __TR.tVoid,
+      methodInfo: const ClassProxyMethodInfo(
         parametersAnnotations: <String, Set<String>>{
           'name\$': <String>{'Tag\$'},
         },
-      ).attachTo(<String, dynamic>{'name\$': name$}),
-      __TR.tVoid,
+      ),
     );
   }
 }

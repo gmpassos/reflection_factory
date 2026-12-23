@@ -12,9 +12,10 @@ class _TargetListener implements ClassProxyListener<dynamic> {
     dynamic instance,
     String methodName,
     Map<String, dynamic> parameters,
-    TypeReflection? returnType,
-  ) {
-    calls.add((methodName, ClassProxyMethodInfo.of(parameters)));
+    TypeReflection? returnType, {
+    ClassProxyMethodInfo? methodInfo,
+  }) {
+    calls.add((methodName, methodInfo));
     return 1;
   }
 }
@@ -125,19 +126,5 @@ void main() {
       expect(target.calls[0].$2, isNotNull);
       expect(target.calls[1].$2, isNull);
     });
-  });
-
-  test('ClassProxyMethodInfo.attachTo: only to that `Map`', () {
-    const info = ClassProxyMethodInfo(annotations: {'Secret'});
-
-    var parameters = <String, dynamic>{'a': 1};
-    expect(ClassProxyMethodInfo.of(parameters), isNull);
-
-    expect(info.attachTo(parameters), same(parameters));
-    expect(ClassProxyMethodInfo.of(parameters), same(info));
-    expect(parameters, equals({'a': 1}));
-
-    var copy = {...parameters};
-    expect(ClassProxyMethodInfo.of(copy), isNull);
   });
 }

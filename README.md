@@ -175,7 +175,7 @@ class MimeTypeResolverProxy implements ClassProxyListener {
   
   @override
   Object? onCall(instance, String methodName, Map<String, dynamic> parameters,
-          TypeReflection? returnType) {
+          TypeReflection? returnType, {ClassProxyMethodInfo? methodInfo}) {
     var call = '$instance -> $methodName( $parameters ) -> $returnType';
     calls.add(call);
     print('CALL>> $call');
@@ -199,7 +199,7 @@ class MimeTypeResolverProxy implements ClassProxyListener {
   
   @override
   Object? onCall(instance, String methodName, Map<String, dynamic> parameters,
-          TypeReflection? returnType) {
+          TypeReflection? returnType, {ClassProxyMethodInfo? methodInfo}) {
     var call = '$instance -> $methodName( $parameters ) -> $returnType';
     calls.add(call);
     print('CALL>> $call');
@@ -225,7 +225,7 @@ void main() {
 
 A listener can also receive how the target method, and its parameters, are
 annotated. List the annotations types in `forwardAnnotations` and use
-`ClassProxyMethodInfo.of(parameters)`:
+`methodInfo`:
 
 ```dart
 @ClassProxy('Vault', forwardAnnotations: {Secret})
@@ -233,12 +233,10 @@ class VaultProxy implements ClassProxyListener {
 
   @override
   Object? onCall(instance, String methodName, Map<String, dynamic> parameters,
-          TypeReflection? returnType) {
-    // `null` for a method without a forwarded annotation.
-    var info = ClassProxyMethodInfo.of(parameters);
-
+          TypeReflection? returnType, {ClassProxyMethodInfo? methodInfo}) {
+    // `methodInfo`: `null` for a method without a forwarded annotation.
     // `open(int id, @Secret() String code)`: {code}
-    var secrets = info?.parametersWithAnnotation('Secret') ?? {};
+    var secrets = methodInfo?.parametersWithAnnotation('Secret') ?? {};
 
     return send(methodName, parameters, encrypt: secrets);
   }
@@ -246,9 +244,8 @@ class VaultProxy implements ClassProxyListener {
 }
 ```
 
-The information goes with that `Map` instance. A listener that passes on a
-changed copy of the parameters should attach it to the copy:
-`ClassProxyMethodInfo.of(parameters)?.attachTo(copy)`.
+A listener that delegates to another one, or calls `super.onCall`, should pass
+`methodInfo` on.
 
 ## `part` directive
 

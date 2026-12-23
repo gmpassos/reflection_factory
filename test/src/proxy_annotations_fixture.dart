@@ -61,10 +61,11 @@ class VaultProxy implements ClassProxyListener<VaultProxy> {
     VaultProxy instance,
     String methodName,
     Map<String, dynamic> parameters,
-    TypeReflection? returnType,
-  ) {
+    TypeReflection? returnType, {
+    ClassProxyMethodInfo? methodInfo,
+  }) {
     calls.add('$methodName$parameters');
-    lastMethodInfo = ClassProxyMethodInfo.of(parameters);
+    lastMethodInfo = methodInfo;
     return response;
   }
 }
@@ -94,9 +95,16 @@ class VaultInterceptorProxy extends ClassProxyDelegateListener<dynamic> {
     dynamic instance,
     String methodName,
     Map<String, dynamic> parameters,
-    TypeReflection? returnType,
-  ) {
+    TypeReflection? returnType, {
+    ClassProxyMethodInfo? methodInfo,
+  }) {
     intercepted.add(methodName);
-    return super.onCall(instance, methodName, parameters, returnType);
+    return super.onCall(
+      instance,
+      methodName,
+      parameters,
+      returnType,
+      methodInfo: methodInfo,
+    );
   }
 }

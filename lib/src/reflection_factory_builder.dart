@@ -3046,9 +3046,8 @@ class _ClassTree<T> extends RecursiveElementVisitor2<T> {
 
       var call = StringBuffer();
 
-      // Only a method with annotations to forward attaches them to its
-      // parameters: the code of the others is the same as without
-      // `forwardAnnotations`.
+      // Only a method with annotations to forward passes `methodInfo`: the code
+      // of the others is the same as without `forwardAnnotations`.
       var methodInfoCode = _classProxyMethodInfoCode(
         method,
         forwardAnnotations,
@@ -3058,16 +3057,17 @@ class _ClassTree<T> extends RecursiveElementVisitor2<T> {
       call.write(
         'onCall( this, ${_identifierAsStringCode(proxyMethod.name)}, ',
       );
-      if (methodInfoCode != null) call.write('$methodInfoCode.attachTo(');
       call.write('<String,dynamic>{\n');
       for (var p in method.formalParameters) {
         if (ignoreParametersTypes.containsType(p.type)) continue;
         var name = p.name!;
         call.write('  ${_identifierAsStringCode(name)}: $name,\n');
       }
-      call.write('  }');
-      if (methodInfoCode != null) call.write(')');
-      call.write(', $returnTypeAsCode );\n');
+      call.write('  }, $returnTypeAsCode');
+      if (methodInfoCode != null) {
+        call.write(', methodInfo: $methodInfoCode');
+      }
+      call.write(' );\n');
 
       if (!proxyMethod.isReturningVoid) {
         str.write('  var ret = ');
