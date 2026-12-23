@@ -4,15 +4,20 @@
   types a proxy forwards to its listener. A proxy only knew a method's name,
   parameters and return type: a listener couldn't act on how the method, or
   one of its parameters, is annotated.
-  - New `ClassProxyMethodInfoListener`: a `ClassProxyListener` that receives
-    them, in `onCallWithInfo`, as a `ClassProxyMethodInfo` (the annotations
-    type names of the method and of each parameter). Other listeners still
-    receive `onCall`.
-  - `ClassProxyDelegateListener` passes them to its target.
-  - New `ClassProxy.callWithInfo`, used by the generated code.
+  - New `ClassProxyMethodInfo`: the annotations type names of the method and of
+    each parameter. A listener gets it in `onCall`, with
+    `ClassProxyMethodInfo.of(parameters)`. The listener interface is the same:
+    existing listeners, and the ones that override `onCall` or delegate to
+    another listener, still intercept all the calls.
+  - `ClassProxyMethodInfo.attachTo`: for a listener that passes on a changed
+    copy of the parameters.
   - An annotation of a subtype is forwarded as the configured type.
+  - Not supported, and fail the build: an extension type as the annotation, and
+    two types with the same name.
   - The generated code only changes for the methods that have an annotation to
     forward.
+- `ClassProxy`: fixed the generated code of a method, or a parameter, with a
+  `$` in its name.
 
 ## 2.15.0
 

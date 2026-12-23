@@ -224,28 +224,31 @@ void main() {
 ### Forwarding annotations
 
 A listener can also receive how the target method, and its parameters, are
-annotated. List the annotations types in `forwardAnnotations` and implement
-`ClassProxyMethodInfoListener`:
+annotated. List the annotations types in `forwardAnnotations` and use
+`ClassProxyMethodInfo.of(parameters)`:
 
 ```dart
 @ClassProxy('Vault', forwardAnnotations: {Secret})
-class VaultProxy implements ClassProxyMethodInfoListener {
+class VaultProxy implements ClassProxyListener {
 
-  // Methods without a forwarded annotation:
   @override
   Object? onCall(instance, String methodName, Map<String, dynamic> parameters,
-          TypeReflection? returnType) => send(methodName, parameters);
+          TypeReflection? returnType) {
+    // `null` for a method without a forwarded annotation.
+    var info = ClassProxyMethodInfo.of(parameters);
 
-  // Methods with a forwarded annotation (e.g. `open(int id, @Secret() String code)`):
-  @override
-  Object? onCallWithInfo(instance, String methodName, Map<String, dynamic> parameters,
-          TypeReflection? returnType, ClassProxyMethodInfo methodInfo) {
-    var secrets = methodInfo.parametersWithAnnotation('Secret'); // {code}
-    return sendEncrypted(methodName, parameters, secrets);
+    // `open(int id, @Secret() String code)`: {code}
+    var secrets = info?.parametersWithAnnotation('Secret') ?? {};
+
+    return send(methodName, parameters, encrypt: secrets);
   }
 
 }
 ```
+
+The information goes with that `Map` instance. A listener that passes on a
+changed copy of the parameters should attach it to the copy:
+`ClassProxyMethodInfo.of(parameters)?.attachTo(copy)`.
 
 ## `part` directive
 

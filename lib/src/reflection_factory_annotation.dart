@@ -101,8 +101,11 @@ class ClassProxy {
   /// a subtype is forwarded as the type in this set.
   ///
   /// The proxy only knows a method's name, parameters and return type: use
-  /// this when the listener should also act on how the method is annotated.
-  /// The listener receives it if it implements [ClassProxyMethodInfoListener].
+  /// this when the listener should also act on how the method is annotated
+  /// ([ClassProxyMethodInfo.of]).
+  ///
+  /// Only classes: an extension type fails the build when it's used as an
+  /// annotation, since it can't be told from its representation type.
   final Set<Type> forwardAnnotations;
 
   const ClassProxy(
@@ -117,38 +120,6 @@ class ClassProxy {
     this.ignoreParametersTypes = const <Type>{},
     this.forwardAnnotations = const <Type>{},
   });
-
-  /// Calls [listener] for a method with forwarded annotations
-  /// ([forwardAnnotations]): [ClassProxyMethodInfoListener.onCallWithInfo] if
-  /// [listener] implements it, otherwise [ClassProxyListener.onCall].
-  ///
-  /// Used by the generated code (only for the methods with annotations to
-  /// forward), and by a listener that delegates to another one.
-  static Object? callWithInfo<T>(
-    ClassProxyListener<T> listener,
-    T instance,
-    String methodName,
-    Map<String, dynamic> parameters,
-    TypeReflection? returnType, {
-    Set<String> annotations = const <String>{},
-    Map<String, Set<String>> parametersAnnotations =
-        const <String, Set<String>>{},
-  }) {
-    if (listener is ClassProxyMethodInfoListener<T>) {
-      return listener.onCallWithInfo(
-        instance,
-        methodName,
-        parameters,
-        returnType,
-        ClassProxyMethodInfo(
-          annotations: annotations,
-          parametersAnnotations: parametersAnnotations,
-        ),
-      );
-    }
-
-    return listener.onCall(instance, methodName, parameters, returnType);
-  }
 
   static T returnValue<T>(Object? ret) {
     if (ret is T) {
@@ -213,6 +184,10 @@ class ClassProxyCallError extends StateError {
 /// to list for proxy calls.
 abstract class ClassProxyListener<T> {
   /// Calls made through a [ClassProxy] will be intercepted by [onCall] implementation.
+  ///
+  /// The method's annotations, if the proxy forwards them
+  /// ([ClassProxy.forwardAnnotations]), are in
+  /// `ClassProxyMethodInfo.of(parameters)`.
   Object? onCall(
     T instance,
     String methodName,
@@ -223,7 +198,46 @@ abstract class ClassProxyListener<T> {
 
 /// The annotations of a proxied method and of its parameters, by type name.
 /// Only the ones in [ClassProxy.forwardAnnotations].
+///
+/// It goes with the parameters of the call, instead of being another argument
+/// of [ClassProxyListener.onCall]: every listener keeps working, and one that
+/// overrides `onCall` to do something else and calls `super.onCall`, or that
+/// delegates to another listener, still intercepts all the calls and passes
+/// it on.
+///
+/// ```dart
+/// Object? onCall(instance, methodName, parameters, returnType) {
+///   var info = ClassProxyMethodInfo.of(parameters);
+///   var secrets = info?.parametersWithAnnotation('Secret');
+///   // ...
+/// }
+/// ```
 class ClassProxyMethodInfo {
+  /// The info of each call in progress, by its parameters [Map] (the
+  /// instance). An [Expando]: released with the [Map].
+  static final Expando<ClassProxyMethodInfo> _infoByParametersCache =
+      Expando<ClassProxyMethodInfo>('ClassProxyMethodInfo');
+
+  /// The info of the call with [parameters], the same [Map] instance received
+  /// by [ClassProxyListener.onCall]. `null` if the method, and its parameters,
+  /// have no forwarded annotation.
+  static ClassProxyMethodInfo? of(Map<String, dynamic> parameters) =>
+      _infoByParametersCache[parameters];
+
+  /// Attaches this info to [parameters] (for [of]), and returns it.
+  ///
+  /// Used by the generated code. A listener that passes on another [Map] (e.g.
+  /// a changed copy) must attach the info to it, or it's lost:
+  ///
+  /// ```dart
+  /// var changed = {...parameters, 'x': 1};
+  /// ClassProxyMethodInfo.of(parameters)?.attachTo(changed);
+  /// ```
+  Map<String, dynamic> attachTo(Map<String, dynamic> parameters) {
+    _infoByParametersCache[parameters] = this;
+    return parameters;
+  }
+
   /// The type names of the method's forwarded annotations.
   final Set<String> annotations;
 
@@ -251,47 +265,12 @@ class ClassProxyMethodInfo {
       'parametersAnnotations: $parametersAnnotations}';
 }
 
-/// Optional interface of a [ClassProxyListener] that receives the forwarded
-/// annotations of the called method ([ClassProxy.forwardAnnotations]).
-abstract class ClassProxyMethodInfoListener<T>
-    implements ClassProxyListener<T> {
-  /// Called instead of [onCall] when the method, or one of its parameters, has
-  /// a forwarded annotation. The other methods still call [onCall].
-  Object? onCallWithInfo(
-    T instance,
-    String methodName,
-    Map<String, dynamic> parameters,
-    TypeReflection? returnType,
-    ClassProxyMethodInfo methodInfo,
-  );
-}
-
 /// A [ClassProxyListener] that delegates to [targetListener].
-class ClassProxyDelegateListener<T> extends ClassProxyListener<T>
-    implements ClassProxyMethodInfoListener<T> {
+class ClassProxyDelegateListener<T> extends ClassProxyListener<T> {
   /// The target listener that will receive the calls.
   final ClassProxyListener<T> targetListener;
 
   ClassProxyDelegateListener(this.targetListener);
-
-  /// Delegates with [methodInfo] if [targetListener] accepts it, otherwise
-  /// calls its [onCall]. See [ClassProxy.callWithInfo].
-  @override
-  Object? onCallWithInfo(
-    T instance,
-    String methodName,
-    Map<String, dynamic> parameters,
-    TypeReflection? returnType,
-    ClassProxyMethodInfo methodInfo,
-  ) => ClassProxy.callWithInfo<T>(
-    targetListener,
-    instance,
-    methodName,
-    parameters,
-    returnType,
-    annotations: methodInfo.annotations,
-    parametersAnnotations: methodInfo.parametersAnnotations,
-  );
 
   @override
   Object? onCall(

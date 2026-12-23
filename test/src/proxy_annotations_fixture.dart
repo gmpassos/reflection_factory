@@ -1,5 +1,7 @@
 import 'package:reflection_factory/reflection_factory.dart';
 
+import 'proxy_annotations_other_fixture.dart' as other;
+
 part 'proxy_annotations_fixture.reflection.g.dart';
 
 class Secret {
@@ -18,6 +20,11 @@ class Note {
   const Note(this.text);
 }
 
+/// A `$` in the name must be escaped in the generated code.
+class Tag$ {
+  const Tag$();
+}
+
 /// Annotations are also written as constants.
 const secret = Secret();
 
@@ -33,11 +40,16 @@ class Vault {
 
   @Note('no secrets')
   String describe(@Note('its id') int id) => '#$id';
+
+  /// Another type also named `Secret`: not forwarded.
+  int count(@other.Secret() String kind) => 0;
+
+  void tag$(@Tag$() String name$) {}
 }
 
 /// Records the calls, with the annotations.
-@ClassProxy('Vault', forwardAnnotations: {Secret})
-class VaultProxy implements ClassProxyMethodInfoListener<VaultProxy> {
+@ClassProxy('Vault', forwardAnnotations: {Secret, Tag$})
+class VaultProxy implements ClassProxyListener<VaultProxy> {
   final calls = <String>[];
 
   Object? response;
@@ -51,40 +63,8 @@ class VaultProxy implements ClassProxyMethodInfoListener<VaultProxy> {
     Map<String, dynamic> parameters,
     TypeReflection? returnType,
   ) {
-    calls.add('onCall: $methodName$parameters');
-    lastMethodInfo = null;
-    return response;
-  }
-
-  @override
-  Object? onCallWithInfo(
-    VaultProxy instance,
-    String methodName,
-    Map<String, dynamic> parameters,
-    TypeReflection? returnType,
-    ClassProxyMethodInfo methodInfo,
-  ) {
-    calls.add('onCallWithInfo: $methodName$parameters');
-    lastMethodInfo = methodInfo;
-    return response;
-  }
-}
-
-/// A listener without [ClassProxyMethodInfoListener].
-@ClassProxy('Vault', forwardAnnotations: {Secret})
-class VaultSimpleProxy implements ClassProxyListener<VaultSimpleProxy> {
-  final calls = <String>[];
-
-  Object? response;
-
-  @override
-  Object? onCall(
-    VaultSimpleProxy instance,
-    String methodName,
-    Map<String, dynamic> parameters,
-    TypeReflection? returnType,
-  ) {
-    calls.add('onCall: $methodName$parameters');
+    calls.add('$methodName$parameters');
+    lastMethodInfo = ClassProxyMethodInfo.of(parameters);
     return response;
   }
 }
@@ -99,4 +79,24 @@ class VaultPlainProxy extends ClassProxyDelegateListener<dynamic> {
 @ClassProxy('Vault', forwardAnnotations: {Secret})
 class VaultDelegateProxy extends ClassProxyDelegateListener<dynamic> {
   VaultDelegateProxy(super.targetListener);
+}
+
+/// Overrides `onCall` and calls `super.onCall`: must intercept all the calls,
+/// also the ones with annotations.
+@ClassProxy('Vault', forwardAnnotations: {Secret})
+class VaultInterceptorProxy extends ClassProxyDelegateListener<dynamic> {
+  final intercepted = <String>[];
+
+  VaultInterceptorProxy(super.targetListener);
+
+  @override
+  Object? onCall(
+    dynamic instance,
+    String methodName,
+    Map<String, dynamic> parameters,
+    TypeReflection? returnType,
+  ) {
+    intercepted.add(methodName);
+    return super.onCall(instance, methodName, parameters, returnType);
+  }
 }
